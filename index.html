@@ -426,39 +426,41 @@
   </div>
 
   <!-- Cabecera -->
-  <header class="w-full max-w-xl mx-auto px-3 pt-2.5 pb-2 flex items-center justify-between gap-2 overflow-visible">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div id="brand-logo" class="logo-wrapper relative z-20 w-10 h-10 sm:w-11 sm:h-11 shrink-0 select-none rounded-full overflow-hidden border-2 border-emerald-400/50 bg-slate-900/90 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
+  <header class="w-full max-w-xl mx-auto px-2.5 sm:px-3 pt-2.5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2 overflow-visible">
+    <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+      <div id="brand-logo" class="logo-wrapper relative z-20 w-9 h-9 sm:w-11 sm:h-11 shrink-0 select-none rounded-full overflow-hidden border-2 border-emerald-400/50 bg-slate-900/90 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
         <img id="logo-bola" src="indiBola.png" alt="Wordle Mike" class="logo-img w-full h-full object-cover object-center" onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');" />
         <img id="logo-happy" src="indiHappy.png" alt="Wordle Mike feliz" class="logo-img absolute inset-0 w-full h-full object-cover object-center opacity-0" onerror="this.style.display='none';" />
-        <div id="logo-fallback" class="hidden w-full h-full rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 flex items-center justify-center font-display font-bold text-slate-950 text-lg">
+        <div id="logo-fallback" class="hidden w-full h-full rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 flex items-center justify-center font-display font-bold text-slate-950 text-base sm:text-lg">
           M
         </div>
       </div>
-      <div class="min-w-0">
-        <h1 class="font-display font-bold text-base sm:text-xl leading-none tracking-tight text-white flex items-center gap-1.5">
-          <span class="truncate">Wordle Mike</span>
-          <span id="mode-badge" class="shrink-0 text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-            Diario
-          </span>
+
+      <!-- En móvil: "Wordle Mike" ocupa su propia fila completa sin cortarse jamás; badge y usuario van limpios debajo -->
+      <div class="min-w-0 grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_auto] items-center gap-x-1.5 gap-y-1">
+        <h1 class="col-span-2 sm:col-span-1 font-display font-bold text-[14px] min-[360px]:text-[15.5px] min-[390px]:text-base sm:text-xl leading-none tracking-tight text-white whitespace-nowrap">
+          Wordle Mike
         </h1>
+        <span id="mode-badge" class="justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+          Diario
+        </span>
         <!-- Nombre de usuario actual en pequeño y bonito -->
-        <div id="user-display-wrap" class="hidden mt-1 items-center gap-1 text-[11px] leading-none text-slate-400">
-          <span class="text-slate-400">Usuario:</span>
-          <span id="header-username" class="font-semibold text-emerald-300 truncate max-w-[115px] sm:max-w-[175px]"></span>
+        <div id="user-display-wrap" class="hidden col-span-1 sm:col-span-2 items-center gap-1 text-[10px] sm:text-[11px] leading-none text-slate-400 min-w-0">
+          <span class="text-slate-400 shrink-0">Usuario:</span>
+          <span id="header-username" class="font-semibold text-emerald-300 truncate"></span>
         </div>
       </div>
     </div>
 
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
       <!-- Alternar Diario / Práctica -->
-      <button id="btn-mode-toggle" title="Cambiar entre Modo Diario y Práctica" class="glass-panel hover:bg-slate-800/80 text-xs font-semibold px-2 sm:px-2.5 py-2 rounded-xl text-slate-200 flex items-center gap-1.5 transition active:scale-95">
-        <span id="mode-toggle-icon">♾️</span>
+      <button id="btn-mode-toggle" title="Cambiar entre Modo Diario y Práctica" class="glass-panel hover:bg-slate-800/80 text-xs font-semibold px-1.5 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+        <span id="mode-toggle-icon" class="text-sm sm:text-xs leading-none">♾️</span>
         <span id="mode-toggle-label" class="hidden sm:inline">Práctica</span>
       </button>
 
       <!-- Botón Cambiar Nombre de Usuario (a la izquierda del volumen) -->
-      <button id="btn-change-name" title="Cambiar nombre de usuario" class="glass-panel hover:bg-slate-800/80 p-2 rounded-xl text-slate-300 hover:text-sky-300 transition active:scale-95" aria-label="Cambiar nombre de usuario">
+      <button id="btn-change-name" title="Cambiar nombre de usuario" class="glass-panel hover:bg-slate-800/80 p-1.5 sm:p-2 rounded-xl text-slate-300 hover:text-sky-300 transition active:scale-95" aria-label="Cambiar nombre de usuario">
         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
           <circle cx="12" cy="7" r="4"/>
@@ -466,7 +468,7 @@
       </button>
 
       <!-- Botón Sonido -->
-      <button id="btn-sound" title="Activar / silenciar sonido" class="glass-panel hover:bg-slate-800/80 p-2 rounded-xl text-slate-300 hover:text-white transition active:scale-95" aria-label="Sonido">
+      <button id="btn-sound" title="Activar / silenciar sonido" class="glass-panel hover:bg-slate-800/80 p-1.5 sm:p-2 rounded-xl text-slate-300 hover:text-white transition active:scale-95" aria-label="Sonido">
         <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
         </svg>
@@ -476,14 +478,14 @@
       </button>
 
       <!-- Botón Estadísticas y Ranking -->
-      <button id="btn-stats" title="Estadísticas y Ranking Diario" class="glass-panel hover:bg-slate-800/80 p-2 rounded-xl text-slate-300 hover:text-emerald-300 transition active:scale-95" aria-label="Estadísticas y Ranking">
+      <button id="btn-stats" title="Estadísticas y Ranking Diario" class="glass-panel hover:bg-slate-800/80 p-1.5 sm:p-2 rounded-xl text-slate-300 hover:text-emerald-300 transition active:scale-95" aria-label="Estadísticas y Ranking">
         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6"/>
         </svg>
       </button>
 
       <!-- Botón Cómo Jugar -->
-      <button id="btn-help" title="Cómo jugar a Wordle Mike" class="glass-panel hover:bg-slate-800/80 p-2 rounded-xl text-slate-300 hover:text-amber-300 transition active:scale-95" aria-label="Cómo jugar">
+      <button id="btn-help" title="Cómo jugar a Wordle Mike" class="glass-panel hover:bg-slate-800/80 p-1.5 sm:p-2 rounded-xl text-slate-300 hover:text-amber-300 transition active:scale-95" aria-label="Cómo jugar">
         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10"/>
           <path stroke-linecap="round" stroke-linejoin="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/>
@@ -847,10 +849,111 @@
       )
     );
 
-    // Diccionario de validación en memoria (soluciones + plurales de respaldo + GitHub/jsDelivr)
+    // Nombres propios, países, capitales, ciudades, geografía, astros, mitología y préstamos comunes (solo válidos para adivinar, nunca solución)
+    const EXTRA_VALID_WORDS = `
+      GHANA KENIA NIGER NEPAL CHILE CHINA INDIA JAPON SUIZA SIRIA
+      LIBIA YEMEN HAITI GABON BENIN SUDAN QATAR CATAR CONGO SAMOA
+      TONGA NAURU PALAU MALTA ARUBA MACAO GALES TIBET COREA RUSIA
+      TIMOR CEUTA TUNEZ BURMA ZAIRE RIOJA TEXAS MAINE IDAHO CRETA
+      RODAS CORFU IBIZA NUBIA PERSA BELGA SUECO SUECA VIENA PRAGA
+      PARIS MILAN TURIN BERNA SOFIA MINSK PEKIN TOKIO DELHI DHAKA
+      HANOI RABAT DAKAR ACCRA ABUJA CAIRO QUITO SUCRE MIAMI CADIZ
+      JEREZ AVILA SORIA GIJON LORCA ELCHE RONDA UBEDA BAEZA ALTEA
+      CALPE DENIA JAVEA OSUNA ECIJA NERJA MIJAS NIJAR ZAFRA CORIA
+      BEJAR EIBAR GETXO LEIOA SALOU ROSES BERGA VALLS PALMA MAHON
+      TELDE ARONA ADEJE YAIZA BREÑA ARICA TALCA SALTA JUJUY BELEM
+      NATAL CUSCO CUZCO PIURA TACNA PASTO NEIVA TUNJA COLON PONCE
+      TEPIC TULUM TAXCO OSAKA KIOTO KYOTO BUSAN SEOUL DUBAI BASRA
+      MOSUL ALEPO HAIFA JAFFA IZMIR BURSA ADANA KONYA ODESA KAZAN
+      TOMSK SOCHI MALMO LULEA TURKU ARHUS ESSEN MAINZ TRIER HALLE
+      GOTHA BASEL DIJON LILLE REIMS ROUEN BREST TOURS NANCY ARLES
+      BLOIS PARMA SIENA LUCCA LECCE AOSTA UDINE PRATO TERNI PORTO
+      BRAGA EVORA LEEDS DERBY LUTON DOVER PERTH TAMPA TULSA OMAHA
+      BOISE FARGO AKRON SALEM MACON TEMPE PROVO OGDEN ASPEN BRONX
+      DELFT BREDA GOUDA ASSEN EMMEN NAMUR GHENT GANTE LIEJA TORUN
+      OPOLE PLOCK PLZEN SIBIU BACAU VARNA SPLIT ZADAR SISAK KOTOR
+      BUDVA VLORE KORCE BERAT PATRA VOLOS PAFOS SYROS NAXOS PAROS
+      SAMOS CHIOS DELOS ITACA TROYA TEBAS ARGOS OSTIA CAPUA VERIN
+      MARIN LALIN ARCOS TOROX BAURU GENOA LAGOS PALOS SINES ORURO
+      MANTA ANDES ALPES LOIRA VOLGA INDUS YUKON DUERO JUCAR TURIA
+      NALON SELLA GENIL DARRO SEGRE TEIDE ANETO SINAI ATLAS MAUNA
+      CAPRI LUZON LEYTE SAMAR PANAY WIGHT OLAND ALAND DEVON BANKS
+      KAUAI LANAI COCOS SAHEL PAMPA CHACO PLUTO VENUS MARTE TERRA
+      ORION SIRIO RIGEL DENEB CERES PALAS VESTA TITAN DIONE TETIS
+      MIMAS ARIEL FOBOS APOLO DIANA HADES CRONO MIDAS CIRCE MEDEA
+      JASON TESEO ORFEO ICARO MINOS DAFNE TALIA ERATO FREYA BALDR
+      FRIGG HORUS SHIVA INDRA SURYA JESUS SATAN NERON CESAR PLATO
+      HOMER DANTE MONET MANET DEGAS KLIMT MUNCH RODIN GAUDI VERDI
+      BIZET HAYDN LISZT RAVEL NOBEL TESLA CURIE FERMI GAUSS EULER
+      OHMIO HERTZ JOULE WEBER FARAD HENRY ZELDA MARIO LUIGI SONIC
+      KIRBY YOSHI WARIO SHREK SIMBA DUMBO BAMBI GOOFY FRODO GIMLI
+      BILBO VADER GROGU JOKER ROBIN FLASH VENOM GROOT SHURI ROCKY
+      RAMBO GOHAN GOTEN LUFFY SANJI USOPP BROOK GAARA ARMIN MISTY
+      BROCK EEVEE INCAS MAYAS CELTA GALOS GODOS HUNOS MOROS MEDOS
+      GRECO LATIN VASCO MAORI INUIT TAINO BANTU ZULUS MARIA LAURA
+      MARTA PAULA LUCIA ELENA CLARA JULIA CARLA IRENE SONIA ROCIO
+      NURIA TANIA CELIA LIDIA PILAR JUANA LUISA BELEN NOEMI NAOMI
+      CHLOE LEYRE LEIRE MAITE AMAIA AMAYA NAHIA NEREA AINOA XOANA
+      GEMMA NADIA DALIA EDITH ERIKA ERICA KAREN KARLA KATIA KATYA
+      KEILA LINDA MABEL MAIRA MAYRA MIRNA NORMA OLIVA PERLA SALMA
+      SELMA TELMA TRINI WANDA ZAIRA ZAIDA ALINA AMARA ANIKA BELLA
+      BERTA CAROL CORAL DAISY DARIA DELIA ELISA FIONA FLORA FRIDA
+      GRACE GRETA HANNA HEIDI HILDA ILONA IVANA IVONE JANET JENNY
+      JOANA JUDIT JULIE KATHY KELLY KIARA LEILA LEYLA LIANA LUANA
+      LYDIA MAGDA MALEN MARGA MARGO MAURA MAYTE MEGAN MELBA MERCE
+      MOIRA NAYLA NELLY NOELA OLAYA PAOLA PATRI PETRA SARAH SARAY
+      SASHA STACY SUSAN TAMAR TANYA TESSA THAIS VICKY VILMA VIOLA
+      WENDY XENIA ZULMA PEDRO PABLO DIEGO DAVID JORGE LUCAS MATEO
+      MARCO ANGEL OSCAR RUBEN BORJA AITOR ANDER ASIER GORKA ENEKO
+      BEÑAT JOSEP JORDI ORIOL ARNAU ROGER LLUIS MANEL BRAIS ANTIA
+      TIAGO JACOB ISAAC AARON SIMON TOMAS RAMON FELIX FIDEL JAIME
+      DARIO JULIO MAURO BRUNO SAULO PAULO RENZO LUKAS LUKEN KEVIN
+      BRYAN BRIAN DYLAN ETHAN LOGAN MASON SAMIR KARIM TARIK FARID
+      YUSUF BILAL HAMZA MALIK NABIL WALID JAMAL KAMAL HABIB SALIM
+      NASIR HAKIM HASAN RAYAN YASIN AMADO AMARO ANDRE ANTON ARITZ
+      BORIS BRUCE CARLO CELSO CHEMA CHRIS CLARK CLINT COLIN CONAN
+      COSME CRAIG CURRO DAMON DANNY DENIS DEREK EDDIE EDGAR EDWIN
+      EFREN ELIAS ELIOT ELMER ELTON ELVIS ENRIC ERROL ERWIN FABIO
+      FLOYD FRANK FRANZ FRITZ GAVIN GERRY GLENN GRANT GUIDO HARRY
+      HEINZ HENRI IÑAKI IÑIGO JAIRO JAMES JAMIE JARED JERRY JESSE
+      JIMMY JOHAN JONAH JONAS JOSEF JOSUE JULEN JULES JUSTO KAREL
+      KEITH KENNY KLAUS LANCE LARRY LAURO LENNY LEROY LEWIS LLOYD
+      LOREN LOUIS LUCIO MANNY MARKO MARTI MARTY MAXIM MIGUE MIKEL
+      MILES MILOS MIRKO MOSES NACHO NANDO NIGEL NOLAN ORSON PAOLO
+      PAVEL PERCY PERRY PETER PIERO QUIKE QUINO RAFEL RALPH RANDY
+      RAOUL REGIS RENAN RICKY RILEY ROCCO ROMAN ROMEO ROQUE RUFUS
+      SALVA SAMMY SCOTT SEBAS SERGI SHANE SHAUN SHAWN SILAS SIXTO
+      STEVE TADEO TELMO TERRY TIMUR TYLER TYSON URIEL VIDAL VIGGO
+      VINCE VITAL WAYNE WILLY WOODY WYATT XURXO YAHIR YERAI YERAY
+      JUDAS ESTER PIZZA SUSHI CURRY KEBAB RAMEN DONUT BAGEL CREPE
+      LATTE MOCHA VODKA MOCHI GYOZA BENTO PESTO KIWIS CHOCO EMAIL
+      MAILS LOGIN EMOJI PIXEL LASER RADAR SONAR MODEM CLOUD CYBER
+      ROBOT DRONE DRONS GAMER NOOBS MEMES POSTS BLOGS VLOGS REELS
+      LIKES CHATS TWEET OTAKU MANGA ANIME CHIBI NINJA PADEL TENIS
+      RUGBY DERBI SKATE KAYAK RALLY COACH CLUBS INDIE METAL BLUES
+      SWING POLKA REMIX BEATS BANJO SITAR CELLO ALBUM AUDIO VIDEO
+      COMIC HAIKU GOYAS CRACK VIRAL TURBO NITRO SUPER ULTRA RETRO
+      JEANS DENIM PARKA ZOMBI TROLL ELFOS ORCOS GNOMO GOLEM HIDRA
+      FENIX ARPIA YOGUR EUROS YENES RUPIA DINAR ZLOTY TOKEN LINUX
+      SWIFT SCALA REACT REDUX STEAM ATARI VOLVO SKODA DACIA LEXUS
+      DODGE HONDA MAZDA SMART VESPA ROLEX OMEGA CASIO SEIKO CANON
+      NIKON EPSON INTEL NOKIA HONOR REDMI SONOS BOSCH MIELE DYSON
+      TEFAL FAGOR BALAY PRADA GUCCI FENDI LOEWE KENZO ASICS KAPPA
+      LOTTO UMBRO KELME PEPSI FANTA BIMBO MILKA LINDT MAGGI KNORR
+      NIVEA VICKS BAYER RENFE OUIGO GLOVO SHEIN CAIXA KUTXA MUTUA
+      CEPSA SHELL YOIGO SIMYO ARGON XENON RADON HELIO FLUOR CLORO
+      BROMO CROMO OSMIO CERIO TORIO CURIO GALIO TALIO ITRIO ERBIO
+      TULIO BARIO CESIO LITIO SODIO KILOS GOLES PENAL JEFES IDOLO
+      IDOLS
+    `;
+
+    // Diccionario de validación en memoria (soluciones + plurales + nombres propios/extras + GitHub/jsDelivr)
     const VALID_WORDS = new Set([
       ...SOLUTIONS,
       ...COMMON_PLURALS_FALLBACK.split(/\s+/)
+        .map(cleanWord)
+        .filter((w) => /^[A-ZÑ]{5}$/.test(w)),
+      ...EXTRA_VALID_WORDS.split(/\s+/)
         .map(cleanWord)
         .filter((w) => /^[A-ZÑ]{5}$/.test(w))
     ]);
@@ -1089,40 +1192,42 @@
     async function loadGitHubDictionary() {
       const sources = [
         {
-          name: 'jsDelivr (an-array-of-spanish-words)',
+          group: 'spanish-words',
           type: 'json',
           url: 'https://cdn.jsdelivr.net/gh/words/an-array-of-spanish-words@master/index.json'
         },
         {
-          name: 'jsDelivr (JorgeDuenasLerin)',
-          type: 'txt',
-          url: 'https://cdn.jsdelivr.net/gh/JorgeDuenasLerin/diccionario-espanol-txt@master/0_palabras_todas.txt'
-        },
-        {
-          name: 'GitHub (an-array-of-spanish-words)',
+          group: 'spanish-words',
           type: 'json',
           url: 'https://raw.githubusercontent.com/words/an-array-of-spanish-words/master/index.json'
         },
         {
-          name: 'GitHub (JorgeDuenasLerin)',
+          group: 'jorgeduenas',
+          type: 'txt',
+          url: 'https://cdn.jsdelivr.net/gh/JorgeDuenasLerin/diccionario-espanol-txt@master/0_palabras_todas.txt'
+        },
+        {
+          group: 'jorgeduenas',
           type: 'txt',
           url: 'https://raw.githubusercontent.com/JorgeDuenasLerin/diccionario-espanol-txt/master/0_palabras_todas.txt'
         },
         {
-          name: 'jsDelivr (javierarce)',
+          group: 'javierarce',
           type: 'txt',
           url: 'https://cdn.jsdelivr.net/gh/javierarce/palabras@master/listado-general.txt'
         },
         {
-          name: 'GitHub (javierarce)',
+          group: 'javierarce',
           type: 'txt',
           url: 'https://raw.githubusercontent.com/javierarce/palabras/master/listado-general.txt'
         }
       ];
 
       let loadedAnyLive = false;
+      const loadedGroups = new Set();
 
       for (const source of sources) {
+        if (loadedGroups.has(source.group)) continue;
         try {
           const res = await fetch(source.url, { cache: 'force-cache' });
           if (!res.ok) continue;
@@ -1147,11 +1252,11 @@
             }
           }
 
-          if (added > 500) {
+          loadedGroups.add(source.group);
+          if (added > 0) {
             loadedAnyLive = true;
             updateDictUI(true);
-            // Si ya superamos las 12.000 palabras (incluyendo flexiones y plurales), terminamos
-            if (VALID_WORDS.size >= 12000) return;
+            if (VALID_WORDS.size >= 18000) return;
           }
         } catch (_) {
           // Continúa al siguiente mirror
@@ -1635,7 +1740,7 @@
     }
 
     function advanceCursorToNextEmpty() {
-      const firstEmpty = state.activeRow.findIndex((cell) => !cell.char);
+      const firstEmpty = state.activeRow.findIndex((cell) => !cell.char || cell.auto);
       if (firstEmpty !== -1) {
         state.cursor = firstEmpty;
       } else {
@@ -1695,7 +1800,7 @@
 
       let nextPos = -1;
       for (let i = col + 1; i < WORD_LEN; i++) {
-        if (!state.activeRow[i].char) {
+        if (!state.activeRow[i].char || state.activeRow[i].auto) {
           nextPos = i;
           break;
         }
@@ -1712,12 +1817,14 @@
     function handleBackspace() {
       if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen()) return;
       const col = state.cursor;
+      const greens = getColumnGreenLetters();
 
-      if (state.activeRow[col].char) {
-        state.activeRow[col] = { char: '', auto: false };
+      if (state.activeRow[col].char && !state.activeRow[col].auto) {
+        state.activeRow[col] = greens[col] ? { char: greens[col], auto: true } : { char: '', auto: false };
       } else if (col > 0) {
         state.cursor = col - 1;
-        state.activeRow[state.cursor] = { char: '', auto: false };
+        const prevCol = state.cursor;
+        state.activeRow[prevCol] = greens[prevCol] ? { char: greens[prevCol], auto: true } : { char: '', auto: false };
       }
 
       SFX.backspace();
@@ -1735,7 +1842,8 @@
         return;
       }
 
-      if (word.length < WORD_LEN || !/^[A-ZÑ]{5}$/.test(word)) {
+      const hasUntypedAuto = state.activeRow.some((c) => c.auto);
+      if (hasUntypedAuto || word.length < WORD_LEN || !/^[A-ZÑ]{5}$/.test(word)) {
         SFX.error();
         shakeActiveRow();
         showToast('Faltan letras para completar la palabra', 'error');
@@ -2221,7 +2329,7 @@
       }
 
       document.getElementById('mode-badge').textContent = 'Diario';
-      document.getElementById('mode-badge').className = 'shrink-0 text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      document.getElementById('mode-badge').className = 'justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
       document.getElementById('mode-toggle-icon').textContent = '♾️';
       document.getElementById('mode-toggle-label').textContent = 'Práctica';
       document.getElementById('daily-info').classList.remove('hidden');
@@ -2274,7 +2382,7 @@
       state = practiceSession.state;
 
       document.getElementById('mode-badge').textContent = 'Práctica';
-      document.getElementById('mode-badge').className = 'shrink-0 text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-indigo-500/25 text-indigo-300 border border-indigo-400/35';
+      document.getElementById('mode-badge').className = 'justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-indigo-500/25 text-indigo-300 border border-indigo-400/35';
       document.getElementById('mode-toggle-icon').textContent = '📅';
       document.getElementById('mode-toggle-label').textContent = 'Diario';
       document.getElementById('daily-info').classList.add('hidden');
