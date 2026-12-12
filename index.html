@@ -242,6 +242,14 @@
       animation: bannerReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    @keyframes welcomeCardIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .anim-welcome-in {
+      animation: welcomeCardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     /* Logo animado en círculo (indiBola <-> indiHappy) */
     .logo-wrapper {
       transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
@@ -321,7 +329,52 @@
   <canvas id="confetti-canvas"></canvas>
 
   <!-- Contenedor de Toasts -->
-  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[80] flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- MODAL DE BIENVENIDA (PRIMERA VEZ: NOMBRE DE USUARIO OBLIGATORIO) -->
+  <div id="modal-welcome" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 transition-opacity duration-300 opacity-0">
+    <div id="welcome-card" class="glass-panel w-full max-w-sm rounded-3xl p-6 sm:p-7 shadow-2xl shadow-emerald-500/15 border border-emerald-500/35 text-center anim-welcome-in">
+      <!-- Logo circular -->
+      <div class="mx-auto w-20 h-20 rounded-full overflow-hidden border-2 border-emerald-400/70 bg-slate-900/95 shadow-xl shadow-emerald-500/25 flex items-center justify-center mb-4">
+        <img src="indiBola.png" alt="Wordle Mike" class="w-full h-full object-cover object-center" onerror="this.style.display='none'; document.getElementById('welcome-logo-fallback').classList.remove('hidden');" />
+        <div id="welcome-logo-fallback" class="hidden w-full h-full rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 flex items-center justify-center font-display font-bold text-slate-950 text-3xl">
+          M
+        </div>
+      </div>
+
+      <span class="inline-block text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-3">
+        Wordle Mike
+      </span>
+
+      <h2 class="font-display font-bold text-lg sm:text-xl text-white tracking-wide leading-snug">
+        PARA EMPEZAR PON TU NOMBRE DE USUARIO:
+      </h2>
+      <p class="text-xs text-slate-400 mt-1.5">
+        Así quedarás registrado en el Ranking Diario desde tu primera partida.
+      </p>
+
+      <div class="mt-5 space-y-3 text-left">
+        <input
+          id="input-welcome-name"
+          type="text"
+          maxlength="16"
+          autocomplete="off"
+          placeholder="Escribe tu apodo..."
+          class="w-full bg-slate-950/90 border-2 border-slate-700/80 focus:border-emerald-400 rounded-2xl px-4 py-3 text-center font-display font-semibold text-base text-white placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition"
+        />
+        <p id="welcome-error" class="hidden text-center text-xs font-medium text-rose-400">
+          Escribe al menos un carácter para continuar.
+        </p>
+        <button
+          id="btn-welcome-start"
+          type="button"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition active:scale-[0.98]"
+        >
+          ¡Empezar a jugar!
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Cabecera -->
   <header class="w-full max-w-xl mx-auto px-3 pt-2.5 pb-2 flex items-center justify-between gap-2 overflow-visible">
@@ -585,7 +638,7 @@
         <div id="endgame-word" class="font-display font-bold text-3xl tracking-[0.22em] text-emerald-400 mt-1"></div>
       </div>
 
-      <!-- Solo en Modo Diario: el resultado se registra siempre automáticamente y aquí puede poner/actualizar su apodo -->
+      <!-- Solo en Modo Diario: el resultado se registra siempre automáticamente y aquí puede actualizar su apodo -->
       <div id="endgame-nickname-box" class="hidden mb-4 p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-left space-y-2">
         <label for="input-nickname" class="block text-xs font-semibold text-emerald-300">✅ Registrado en el Ranking Diario · Tu apodo:</label>
         <div class="flex gap-2">
@@ -915,6 +968,7 @@
       dailyState: 'wordlemike_daily_v1',
       stats: 'wordlemike_stats_v1',
       nickname: 'wordlemike_nickname_v1',
+      playerSynced: 'wordlemike_player_synced_v1',
       clientId: 'wordlemike_client_id_v1',
       sound: 'wordlemike_sound_v1',
       localRank: 'wordlemike_local_rank_v1'
@@ -1072,18 +1126,16 @@
     }
 
     /* =========================================================================
-       7. FIREBASE FIRESTORE (RANKING DIARIO — SOLO MODO DIARIO)
+       7. FIREBASE FIRESTORE (REGISTRO DE USUARIOS + RANKING DIARIO)
        ========================================================================= */
-    // 👇 PARA ACTIVAR EL RANKING GLOBAL EN TU WEB ONLINE GRATIS:
-    // Sustituye null por el objeto firebaseConfig de tu proyecto en Firebase (ver guia_publicar_online.md)
     const MY_FIREBASE_CONFIG = {
-        apiKey: "AIzaSyC_M1D78PGrnzaNXvvr1rVuZuMuKZOWRaQ",
-        authDomain: "wordle-mike.firebaseapp.com",
-        projectId: "wordle-mike",
-        storageBucket: "wordle-mike.firebasestorage.app",
-        messagingSenderId: "167879899944",
-        appId: "1:167879899944:web:88258fe4b35e326a3dee1d",
-        measurementId: "G-ST4TSTN2YS"
+      apiKey: "AIzaSyC_M1D78PGrnzaNXvvr1rVuZuMuKZOWRaQ",
+      authDomain: "wordle-mike.firebaseapp.com",
+      projectId: "wordle-mike",
+      storageBucket: "wordle-mike.firebasestorage.app",
+      messagingSenderId: "167879899944",
+      appId: "1:167879899944:web:88258fe4b35e326a3dee1d",
+      measurementId: "G-ST4TSTN2YS"
     };
 
     let db = null;
@@ -1106,6 +1158,45 @@
         return doc(db, 'daily_scores', docId);
       }
       return doc(db, 'artifacts', appId, 'public', 'data', 'daily_scores', docId);
+    }
+
+    function getPlayerDocRef(userId) {
+      if (useCustomFirebase) {
+        return doc(db, 'players', userId);
+      }
+      return doc(db, 'artifacts', appId, 'public', 'data', 'players', userId);
+    }
+
+    // Registra o actualiza al jugador en la colección "players" de Firebase Firestore
+    async function registerPlayerInDB(nickname, isUpdate = false) {
+      const cleanNick = (nickname || '').trim().slice(0, 16);
+      if (!cleanNick) return false;
+
+      safeStorageSet(STORAGE_KEYS.nickname, cleanNick);
+      safeStorageSet(STORAGE_KEYS.playerSynced, false);
+
+      if (!firebaseReady || !db || !firebaseUser) {
+        return false;
+      }
+
+      try {
+        const now = Date.now();
+        const payload = {
+          uid: firebaseUser.uid,
+          clientId: clientId,
+          nickname: cleanNick,
+          updatedAt: now
+        };
+        if (!isUpdate) {
+          payload.createdAt = now;
+        }
+        await setDoc(getPlayerDocRef(firebaseUser.uid), payload, { merge: true });
+        safeStorageSet(STORAGE_KEYS.playerSynced, true);
+        return true;
+      } catch (err) {
+        console.warn('Error registrando jugador en Firestore (players):', err);
+        return false;
+      }
     }
 
     async function initFirebase() {
@@ -1139,11 +1230,17 @@
         firebaseReady = true;
         subscribeDailyRanking();
 
+        // Si ya tenemos nombre de usuario (recién puesto o de antes) y aún no estaba sincronizado en "players", lo registramos ahora
+        const savedNick = (safeStorageGet(STORAGE_KEYS.nickname, '') || '').trim();
+        const alreadySynced = safeStorageGet(STORAGE_KEYS.playerSynced, false);
+        if (savedNick && !alreadySynced) {
+          await registerPlayerInDB(savedNick, false);
+        }
+
         // Si el jugador ya terminó la partida diaria antes de conectarse Firebase, sincronizarla automáticamente
         const savedDaily = safeStorageGet(STORAGE_KEYS.dailyState, null);
         if (savedDaily && savedDaily.dateKey === todayKey && savedDaily.status !== 'playing' && !savedDaily.syncedToCloud) {
-          const nick = safeStorageGet(STORAGE_KEYS.nickname, '') || 'Anónimo';
-          await saveDailyScore(nick, true, savedDaily);
+          await saveDailyScore(savedNick || 'Anónimo', true, savedDaily);
         }
       } catch (err) {
         console.warn('Firebase no disponible, usando modo local:', err);
@@ -1187,6 +1284,8 @@
       const cleanNick = trimmed || 'Anónimo';
       if (trimmed) {
         safeStorageSet(STORAGE_KEYS.nickname, trimmed);
+        // Mantener sincronizado el apodo también en la colección "players"
+        registerPlayerInDB(trimmed, true);
       }
 
       const entry = {
@@ -1294,6 +1393,76 @@
     }
 
     /* =========================================================================
+       7.5 PANTALLA DE BIENVENIDA (PRIMERA VEZ)
+       ========================================================================= */
+    function isWelcomeOpen() {
+      const el = document.getElementById('modal-welcome');
+      return el && !el.classList.contains('hidden');
+    }
+
+    function checkFirstTimeWelcome() {
+      const savedNick = (safeStorageGet(STORAGE_KEYS.nickname, '') || '').trim();
+      if (savedNick) return;
+
+      const modal = document.getElementById('modal-welcome');
+      const input = document.getElementById('input-welcome-name');
+      if (!modal || !input) return;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        input.focus();
+      });
+    }
+
+    async function handleWelcomeSubmit() {
+      const modal = document.getElementById('modal-welcome');
+      const card = document.getElementById('welcome-card');
+      const input = document.getElementById('input-welcome-name');
+      const errEl = document.getElementById('welcome-error');
+      const btn = document.getElementById('btn-welcome-start');
+
+      const name = (input.value || '').trim().slice(0, 16);
+      if (!name) {
+        SFX.error();
+        errEl.classList.remove('hidden');
+        card.classList.remove('anim-shake');
+        void card.offsetWidth;
+        card.classList.add('anim-shake');
+        input.focus();
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Registrando...';
+
+      // Guardar localmente y registrar en Firebase Firestore (colección "players")
+      safeStorageSet(STORAGE_KEYS.nickname, name);
+      await registerPlayerInDB(name, false);
+
+      // Si el usuario aún no ha empezado a jugar hoy, reiniciamos el contador de tiempo al empezar
+      if (state.status === 'playing' && state.guesses.length === 0) {
+        state.startTime = Date.now();
+        persistDailyState();
+      }
+
+      SFX.submit();
+      triggerHappyLogo(false);
+
+      // Cierre suave del overlay oscuro
+      modal.classList.add('opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        btn.disabled = false;
+        btn.textContent = '¡Empezar a jugar!';
+        showToast(`¡Bienvenido, ${name}! ¡A deducir!`, 'success');
+      }, 280);
+    }
+
+    /* =========================================================================
        8. LÓGICA DE DEDUCCIÓN INTERACTIVA Y AUTO-RELLENO DE VERDES
        ========================================================================= */
     function getColumnGreenLetters() {
@@ -1389,7 +1558,7 @@
        9. ENTRADA DE TECLADO (ESCRITURA, HUECOS "-", BORRADO, ENVÍO Y REVELACIÓN)
        ========================================================================= */
     function handleLetterInput(letter) {
-      if (state.status !== 'playing') return;
+      if (state.status !== 'playing' || isWelcomeOpen()) return;
       const col = state.cursor;
 
       state.activeRow[col] = { char: letter, auto: false };
@@ -1412,7 +1581,7 @@
     }
 
     function handleBackspace() {
-      if (state.status !== 'playing') return;
+      if (state.status !== 'playing' || isWelcomeOpen()) return;
       const col = state.cursor;
 
       if (state.activeRow[col].char) {
@@ -1427,7 +1596,7 @@
     }
 
     function handleSubmit() {
-      if (state.status !== 'playing') return;
+      if (state.status !== 'playing' || isWelcomeOpen()) return;
 
       const word = state.activeRow.map((c) => c.char).join('');
       if (word.includes('-')) {
@@ -2153,7 +2322,8 @@
 
     // Teclado físico
     document.addEventListener('keydown', (e) => {
-      // No interceptar si está escribiendo en el input del apodo
+      // No interceptar si el modal de bienvenida está abierto o si escribe en un input
+      if (isWelcomeOpen()) return;
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -2180,6 +2350,18 @@
           handleLetterInput(upper);
         }
       }
+    });
+
+    // Eventos del modal de bienvenida (primera vez)
+    document.getElementById('btn-welcome-start').addEventListener('click', handleWelcomeSubmit);
+    document.getElementById('input-welcome-name').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleWelcomeSubmit();
+      }
+    });
+    document.getElementById('input-welcome-name').addEventListener('input', () => {
+      document.getElementById('welcome-error').classList.add('hidden');
     });
 
     // Botones de cabecera y controles rápidos
@@ -2280,6 +2462,7 @@
       setInterval(updateCountdown, 1000);
       loadGitHubDictionary();
       initFirebase();
+      checkFirstTimeWelcome();
     });
   </script>
 </body>
