@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wordle Mike — Desafío Diario de Deducción</title>
+
+  <!-- Google Fonts: Outfit & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070b14',
+            surface: '#0f172a',
+            emeraldGlow: '#10b981',
+            amberGlow: '#f59e0b',
+            crimsonGlow: '#ef4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-deep: #070b14;
+      --glass-bg: rgba(15, 23, 42, 0.72);
+      --glass-border: rgba(148, 163, 184, 0.14);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --crimson: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    /* Fondo ambiental con degradados radiales sutiles */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.10), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.10), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.07), transparent 45%),
+        linear-gradient(180deg, #070b14 0%, #0b1120 100%);
+      pointer-events: none;
+    }
+
+    /* Glassmorphism */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* Casillas del tablero */
+    .tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      user-select: none;
+      border-radius: 0.75rem;
+      border: 2px solid rgba(148, 163, 184, 0.18);
+      background-color: rgba(15, 23, 42, 0.65);
+      color: #f8fafc;
+      transition: transform 0.15s ease, background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease;
+      transform-style: preserve-3d;
+    }
+
+    .tile.active-row {
+      cursor: pointer;
+    }
+
+    .tile.active-cursor {
+      border-color: rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22), inset 0 0 12px rgba(56, 189, 248, 0.12);
+    }
+
+    .tile.filled {
+      border-color: rgba(148, 163, 184, 0.45);
+      background-color: rgba(30, 41, 59, 0.85);
+    }
+
+    /* Casilla con hueco de estudio (-) */
+    .tile.placeholder-dash {
+      border-style: dashed;
+      border-color: rgba(56, 189, 248, 0.55);
+      background-color: rgba(15, 23, 42, 0.45);
+      color: #7dd3fc;
+    }
+
+    /* Auto-relleno verde en la fila activa */
+    .tile.auto-green {
+      background-color: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.75);
+      color: #6ee7b7;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.22), inset 0 0 10px rgba(16, 185, 129, 0.16);
+    }
+    .tile.auto-green.active-cursor {
+      border-color: #34d399;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35), 0 0 16px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Filas enviadas clicables para deducción */
+    .tile.submitted {
+      cursor: pointer;
+    }
+    .tile.submitted:hover {
+      transform: translateY(-1px) scale(1.03);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+    .tile.submitted:active {
+      transform: scale(0.95);
+    }
+    .tile.submitted.locked {
+      cursor: default;
+    }
+    .tile.submitted.locked:hover,
+    .tile.submitted.locked:active {
+      transform: none;
+    }
+
+    /* Estados de deducción manual y revelación final */
+    .tile.mark-0 { /* Gris neutro */
+      background-color: rgba(30, 41, 59, 0.9);
+      background-image: none;
+      border-color: rgba(100, 116, 139, 0.4);
+      color: #e2e8f0;
+      box-shadow: none;
+    }
+    .tile.mark-1 { /* Rojo */
+      background-color: rgba(215, 45, 45, 0.92);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(0, 0, 0, 0.2));
+      border-color: #f87171;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.28);
+    }
+    .tile.mark-2 { /* Amarillo */
+      background-color: rgba(220, 130, 12, 0.92);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.2));
+      border-color: #fbbf24;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+    }
+    .tile.mark-3 { /* Verde */
+      background-color: rgba(12, 160, 110, 0.94);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(0, 0, 0, 0.2));
+      border-color: #34d399;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Transición fluida al limpiar colores del jugador tras terminar la partida */
+    .tile.clearing-mark {
+      transition: background-color 0.42s ease, border-color 0.42s ease, box-shadow 0.42s ease, color 0.42s ease, transform 0.32s ease;
+    }
+
+    /* Animaciones */
+    @keyframes popIn {
+      0% { transform: scale(0.86); }
+      55% { transform: scale(1.09); }
+      100% { transform: scale(1); }
+    }
+    .anim-pop {
+      animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes flipTile {
+      0% { transform: rotateX(0deg); }
+      50% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+    .anim-flip {
+      animation: flipTile 0.48s ease-in-out forwards;
+    }
+
+    @keyframes revealFlip {
+      0% { transform: rotateX(0deg) scale(1); }
+      50% { transform: rotateX(90deg) scale(1.04); }
+      100% { transform: rotateX(0deg) scale(1); }
+    }
+    .anim-reveal-flip {
+      animation: revealFlip 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes rowShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-7px); }
+      36% { transform: translateX(7px); }
+      54% { transform: translateX(-5px); }
+      72% { transform: translateX(5px); }
+      90% { transform: translateX(-2px); }
+    }
+    .anim-shake {
+      animation: rowShake 0.42s ease-in-out;
+    }
+
+    @keyframes clueAppear {
+      0% { opacity: 0; transform: scale(0.75) translateX(-6px); }
+      100% { opacity: 1; transform: scale(1) translateX(0); }
+    }
+    .anim-clue {
+      animation: clueAppear 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes bannerReveal {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .anim-banner-in {
+      animation: bannerReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Logo animado en círculo (indiBola <-> indiHappy) */
+    .logo-wrapper {
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+      will-change: transform;
+    }
+    .logo-wrapper .logo-img {
+      transition: opacity 0.22s ease;
+    }
+    .logo-wrapper.is-happy {
+      transform: scale(1.32);
+      border-color: rgba(52, 211, 153, 0.9);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.45);
+    }
+    .logo-wrapper.is-happy.is-win {
+      transform: scale(1.48);
+      border-color: #34d399;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.65);
+    }
+    .logo-wrapper.is-happy #logo-bola {
+      opacity: 0;
+    }
+    .logo-wrapper.is-happy #logo-happy {
+      opacity: 1;
+    }
+
+    /* Teclado en pantalla */
+    .key-btn {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      border-radius: 0.6rem;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #f1f5f9;
+      box-shadow: 0 2px 0 rgba(2, 6, 23, 0.7);
+      transition: transform 0.08s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .key-btn:active {
+      transform: translateY(2px) scale(0.96);
+    }
+    .key-btn.key-mark-1 {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+    .key-btn.key-mark-2 {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fde68a;
+    }
+    .key-btn.key-mark-3 {
+      background: rgba(16, 185, 129, 0.32);
+      border-color: rgba(16, 185, 129, 0.75);
+      color: #6ee7b7;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+
+    /* Canvas de confeti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-dvh selection:bg-emerald-500/30">
+
+  <!-- Canvas de Confeti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Contenedor de Toasts -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- Cabecera -->
+  <header class="w-full max-w-xl mx-auto px-3 pt-2.5 pb-2 flex items-center justify-between gap-2 overflow-visible">
+    <div class="flex items-center gap-2.5">
+      <div id="brand-logo" class="logo-wrapper relative z-20 w-11 h-11 shrink-0 select-none rounded-full overflow-hidden border-2 border-emerald-400/50 bg-slate-900/90 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
+        <img id="logo-bola" src="indiBola.png" alt="Wordle Mike" class="logo-img w-full h-full object-cover object-center" onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');" />
+        <img id="logo-happy" src="indiHappy.png" alt="Wordle Mike feliz" class="logo-img absolute inset-0 w-full h-full object-cover object-center opacity-0" onerror="this.style.display='none';" />
+        <div id="logo-fallback" class="hidden w-full h-full rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 flex items-center justify-center font-display font-bold text-slate-950 text-lg">
+          M
+        </div>
+      </div>
+      <div>
+        <h1 class="font-display font-bold text-lg sm:text-xl leading-none tracking-tight text-white flex items-center gap-1.5">
+          Wordle Mike
+          <span id="mode-badge" class="text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            Diario
+          </span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <!-- Alternar Diario / Práctica -->
+      <button id="btn-mode-toggle" title="Cambiar entre Modo Diario y Práctica" class="glass-panel hover:bg-slate-800/80 text-xs font-semibold px-2.5 py-2 rounded-xl text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+        <span id="mode-toggle-icon">♾️</span>
+        <span id="mode-toggle-label" class="hidden sm:inline">Práctica</span>
+      </button>
+
+      <!-- Botón Sonido -->
+      <button id="btn-sound" title="Activar / silenciar sonido" class="glass-panel hover:bg-slate-800/80 p-2 rounded-xl text-slate-300 hover:text-white transition active:scale-95" aria-label="Sonido">
+        <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+
+      <!-- Botón Estadísticas y Ranking -->
+      <button id="btn-stats" title="Estadísticas y Ranking Diario" class="glass-panel hover:bg-slate-800/80 p-2 rounded-xl text-slate-300 hover:text-emerald-300 transition active:scale-95" aria-label="Estadísticas y Ranking">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6"/>
+        </svg>
+      </button>
+
+      <!-- Botón Cómo Jugar -->
+      <button id="btn-help" title="Cómo jugar a Wordle Mike" class="glass-panel hover:bg-slate-800/80 p-2 rounded-xl text-slate-300 hover:text-amber-300 transition active:scale-95" aria-label="Cómo jugar">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Barra de estado sutil (Temporizador diario / Nueva partida en práctica) -->
+  <div class="w-full max-w-xl mx-auto px-3 pb-1.5 flex items-center justify-between text-[11px] text-slate-400">
+    <div id="daily-info" class="flex items-center gap-2">
+      <span id="daily-date-label" class="font-medium text-slate-300"></span>
+      <span class="text-slate-600">•</span>
+      <span>Próxima en <strong id="countdown-timer" class="text-emerald-400 font-mono">--:--:--</strong></span>
+    </div>
+    <div id="practice-info" class="hidden items-center gap-2">
+      <span class="text-indigo-300 font-medium">Modo Práctica Infinito</span>
+      <button id="btn-new-practice" class="px-2 py-0.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/30 font-semibold transition">
+        Nueva palabra ↻
+      </button>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <span id="dict-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      <span id="dict-mini-status">Cargando diccionario...</span>
+    </div>
+  </div>
+
+  <!-- Área Principal del Tablero -->
+  <main class="flex-1 w-full max-w-xl mx-auto px-2 sm:px-3 flex flex-col items-center justify-between pb-2">
+
+    <!-- Banner superior tras finalizar la partida y revelar los colores reales -->
+    <div id="secret-reveal-banner" class="hidden w-full max-w-[465px] mb-1.5 px-3.5 py-2 rounded-xl glass-panel border border-emerald-500/35 bg-emerald-950/25 items-center justify-center gap-2 text-center shadow-lg shadow-emerald-500/10">
+      <span id="secret-reveal-label" class="text-xs sm:text-sm text-slate-300 font-medium"></span>
+      <strong id="secret-reveal-word" class="font-display font-bold text-sm sm:text-base tracking-[0.18em] text-emerald-400"></strong>
+    </div>
+
+    <!-- Tablero de 8 filas x 5 columnas + Panel de pistas Wordle 500 + Pincel -->
+    <div id="board" class="w-full max-w-[465px] flex flex-col gap-1.5 sm:gap-2 my-auto py-1">
+      <!-- Generado dinámicamente por JS -->
+    </div>
+
+    <!-- Botón centrado para borrar todas las deducciones -->
+    <div class="w-full max-w-[465px] flex items-center justify-center my-2">
+      <button id="btn-reset-marks" class="glass-panel hover:bg-slate-800/90 hover:border-rose-500/40 text-xs sm:text-sm font-semibold text-slate-200 hover:text-rose-300 px-5 py-2.5 rounded-xl shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 00-2.82 0L8 7l9 9 1.59-1.59a2 2 0 000-2.82L17 10l4.37-4.37a2.12 2.12 0 10-3-3z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
+        </svg>
+        <span>Borrar deducciones</span>
+      </button>
+    </div>
+
+    <!-- Teclado QWERTY Español con Ñ -->
+    <div id="keyboard" class="w-full max-w-[500px] flex flex-col gap-1.5 pt-1 pb-1 select-none">
+      <!-- Generado dinámicamente por JS -->
+    </div>
+  </main>
+
+  <!-- MODAL: CÓMO JUGAR -->
+  <div id="modal-help" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-panel w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl p-5 shadow-2xl border border-slate-700/60">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="font-display font-bold text-xl text-white">Cómo jugar a Wordle Mike</h2>
+        <button class="modal-close text-slate-400 hover:text-white p-1 rounded-lg" data-target="modal-help">✕</button>
+      </div>
+
+      <div class="space-y-4 mt-4 text-sm text-slate-300 leading-relaxed">
+        <p>Adivina la palabra secreta de <strong class="text-white">5 letras</strong> en español en un máximo de <strong class="text-white">8 intentos</strong>.</p>
+
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+          <h3 class="font-semibold text-white flex items-center gap-1.5">🎯 Regla importante</h3>
+          <p class="text-xs text-slate-300">Al enviar una palabra, las casillas <strong class="text-white">no te dirán qué letra concreta</strong> es cada color. En su lugar, a la derecha verás 3 contadores:</p>
+          <div class="flex items-center justify-around pt-1">
+            <div class="flex items-center gap-1.5 text-xs"><span class="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-bold flex items-center justify-center">2</span> Posición exacta</div>
+            <div class="flex items-center gap-1.5 text-xs"><span class="w-6 h-6 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold flex items-center justify-center">1</span> Otro sitio</div>
+            <div class="flex items-center gap-1.5 text-xs"><span class="w-6 h-6 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 font-bold flex items-center justify-center">2</span> No está</div>
+          </div>
+        </div>
+
+        <!-- Ejemplo práctico PLAZA vs BROMA -->
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-white flex items-center gap-1.5">💡 Ejemplo práctico</h3>
+            <span class="text-[11px] text-slate-400">Secreta: <strong class="font-display text-emerald-400 tracking-wider">BROMA</strong></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="grid grid-cols-5 gap-1.5 flex-1">
+              <div class="h-9 rounded-lg bg-slate-800/90 border border-slate-600/60 font-display font-bold text-white flex items-center justify-center">P</div>
+              <div class="h-9 rounded-lg bg-slate-800/90 border border-slate-600/60 font-display font-bold text-white flex items-center justify-center">L</div>
+              <div class="h-9 rounded-lg bg-slate-800/90 border border-slate-600/60 font-display font-bold text-white flex items-center justify-center">A</div>
+              <div class="h-9 rounded-lg bg-slate-800/90 border border-slate-600/60 font-display font-bold text-white flex items-center justify-center">Z</div>
+              <div class="h-9 rounded-lg bg-slate-800/90 border border-slate-600/60 font-display font-bold text-white flex items-center justify-center">A</div>
+            </div>
+            <div class="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/60">
+              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-display font-bold text-xs flex items-center justify-center">1</span>
+              <span class="w-6 h-6 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-300 font-display font-bold text-xs flex items-center justify-center">0</span>
+              <span class="w-6 h-6 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 font-display font-bold text-xs flex items-center justify-center">4</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            La <strong class="text-emerald-300">A</strong> de la 5ª posición coincide en sitio exacto con <strong class="text-white">BROMA</strong> (<strong class="text-emerald-300">1 verde</strong>). La <strong class="text-rose-300">A</strong> de la 3ª posición cuenta como <strong class="text-rose-300">ROJA</strong> (junto con P, L y Z), ya que en la palabra <strong class="text-white">BROMA</strong> no hay más de una "A".
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+          <h3 class="font-semibold text-white flex items-center gap-1.5">🧠 ¡Haz clic en las letras para cambiar los colores!</h3>
+          <p class="text-xs text-slate-300">Haz clic en cualquier letra de tus filas ya enviadas para marcar tus propias deducciones:</p>
+          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold pt-1">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-300">Gris</span>
+            <span>→</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white">Rojo</span>
+            <span>→</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-white">Amarillo</span>
+            <span>→</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-white">Verde</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="modal-close mt-5 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition" data-target="modal-help">
+        ¡Entendido!
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: ESTADÍSTICAS Y RANKING DIARIO -->
+  <div id="modal-stats" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-panel w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl p-5 shadow-2xl border border-slate-700/60">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="font-display font-bold text-xl text-white">Estadísticas y Ranking</h2>
+        <button class="modal-close text-slate-400 hover:text-white p-1 rounded-lg" data-target="modal-stats">✕</button>
+      </div>
+
+      <!-- Pestañas -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 mt-3 rounded-xl bg-slate-900/80 border border-slate-800">
+        <button id="tab-my-stats" class="py-1.5 text-xs font-bold rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition">
+          Mis Estadísticas
+        </button>
+        <button id="tab-ranking" class="py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition">
+          🏆 Ranking Diario
+        </button>
+      </div>
+
+      <!-- Contenido: Mis Estadísticas -->
+      <div id="panel-my-stats" class="mt-4 space-y-4">
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <div id="stat-played" class="font-display font-bold text-2xl text-white">0</div>
+            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Jugadas</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <div id="stat-winpct" class="font-display font-bold text-2xl text-emerald-400">0%</div>
+            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Victorias</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <div id="stat-streak" class="font-display font-bold text-2xl text-amber-400">0</div>
+            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Racha</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <div id="stat-maxstreak" class="font-display font-bold text-2xl text-indigo-400">0</div>
+            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Mejor</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Distribución de intentos (1 a 8)</h3>
+          <div id="stat-distribution" class="space-y-1.5">
+            <!-- Barras generadas por JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenido: Ranking Diario -->
+      <div id="panel-ranking" class="hidden mt-4 space-y-3">
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+            <div id="rank-global-pct" class="font-display font-bold text-2xl text-emerald-400">--%</div>
+            <div class="text-[11px] text-slate-400">Completado hoy</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+            <div id="rank-global-total" class="font-display font-bold text-2xl text-white">0</div>
+            <div class="text-[11px] text-slate-400">Participantes hoy</div>
+          </div>
+        </div>
+
+        <div id="rank-status-note" class="text-[11px] text-center text-slate-400"></div>
+
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 overflow-hidden">
+          <div class="grid grid-cols-12 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+            <span class="col-span-2">#</span>
+            <span class="col-span-5">Jugador</span>
+            <span class="col-span-2 text-center">Int.</span>
+            <span class="col-span-3 text-right">Tiempo</span>
+          </div>
+          <div id="ranking-list" class="divide-y divide-slate-800/70 max-h-60 overflow-y-auto text-xs">
+            <div class="p-4 text-center text-slate-500">Cargando ranking...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FIN DE PARTIDA (VICTORIA / DERROTA) -->
+  <div id="modal-endgame" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-panel relative w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-700/60 text-center">
+      <button class="modal-close absolute top-3.5 right-3.5 text-slate-400 hover:text-white p-1 rounded-lg transition" data-target="modal-endgame" aria-label="Cerrar">✕</button>
+
+      <div id="endgame-emoji" class="text-4xl mb-2">🏆</div>
+      <h2 id="endgame-title" class="font-display font-bold text-2xl text-white">¡Impresionante!</h2>
+      <p id="endgame-subtitle" class="text-sm text-slate-300 mt-1"></p>
+
+      <div class="my-4 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+        <div id="endgame-word-label" class="text-[11px] uppercase tracking-wider text-slate-400">La palabra secreta era:</div>
+        <div id="endgame-word" class="font-display font-bold text-3xl tracking-[0.22em] text-emerald-400 mt-1"></div>
+      </div>
+
+      <!-- Solo en Modo Diario: el resultado se registra siempre automáticamente y aquí puede poner/actualizar su apodo -->
+      <div id="endgame-nickname-box" class="hidden mb-4 p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-left space-y-2">
+        <label for="input-nickname" class="block text-xs font-semibold text-emerald-300">✅ Registrado en el Ranking Diario · Tu apodo:</label>
+        <div class="flex gap-2">
+          <input id="input-nickname" type="text" maxlength="16" placeholder="Tu apodo..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          <button id="btn-save-score" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition active:scale-95">
+            Actualizar
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <button id="btn-endgame-action" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-95">
+          Ver Ranking Diario
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LÓGICA PRINCIPAL + FIREBASE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================================================
+       1. LISTA CURADA DE SOLUCIONES (ESPAÑOL, 5 LETRAS, ESTRICTAMENTE SIN PLURALES)
+       ========================================================================= */
+    const RAW_SOLUTIONS = `
+      BROMA PLAZA PERRO SUEÑO MUNDO PLAYA FUEGO NOCHE TIGRE CAMPO
+      LIBRO VERDE ARBOL RELOJ BRISA SELVA MAGIA RITMO PIANO CORAL
+      ACERO DULCE MENTE SABOR QUESO SALSA TORRE BARCO AVION COCHE
+      RUEDA MOTOR CABLE RADIO VIDEO CLASE LAPIZ PAPEL TINTA GLOBO
+      CALLE SILLA TECHO SUELO PARED DUCHA JABON FRUTA LIMON MELON
+      FRESA MANGO CARNE POLLO HUEVO LECHE CREMA ARROZ PASTA TORTA
+      CALDO SIDRA BARRO ARENA MONTE VALLE CERRO LLANO COSTA BAHIA
+      GOLFO CAUCE NIEVE HIELO SOLAR LUNAR ASTRO CIELO BRUMA CLIMA
+      CALOR OTOÑO ABRIL JUNIO JULIO MARZO TARDE OCASO SIGLO PADRE
+      MADRE PRIMO PRIMA NIETO NIETA NOVIO NOVIA AMIGO AMIGA GENTE
+      SEÑOR MUJER VARON CHICO CHICA JOVEN VIEJO SABIO SERIO FELIZ
+      BRAVO BRAZO PECHO NARIZ LABIO OREJA BARBA VISTA GUSTO TACTO
+      SALUD DOLOR PULSO FALDA BLUSA TRAJE GORRA GORRO REINA CONDE
+      DUQUE BRUJA LLAVE COFRE PERLA PLATA COBRE PLOMO CUERO CLAVO
+      PINZA HACHA LANZA CASCO BOMBA LUCHA GOLPE SALTO VUELO CAIDA
+      GRITO LLORO CANTO BAILE JUEGO PUNTO BALON BOXEO DANZA LETRA
+      VERSO PROSA TRAZO COLOR NEGRO RUBIO CLARO LARGO CORTO ANCHO
+      GORDO FLACO LLENO VACIO NUEVO USADO SUCIO POBRE FACIL SUAVE
+      LENTO DEBIL BUENO MEJOR IGUAL DOBLE MITAD AÑEJO CAÑON GREÑA
+      GUIÑO NIÑEZ ÑANDU SEÑAL ZORRO ZURDO ZUECO ZARPA ZARZA ZANJA
+      YEGUA YERBA YERNO YOGUR VOCAL VIGOR VIAJE VERBO VENTA VELOZ
+      VEJEZ VAPOR VALOR USUAL UNION UNICO TURNO TURBA TUMBA TROZO
+      TROTE TROPA TRONO TRIGO TRIBU TRATO TRAPO TRAMO TRAMA TRAGO
+      TRABA TORSO TORPE TORNO TOQUE TONTO TOLDO TIRON TIMON TILDE
+      TIESO TEXTO TERNO TERMO TERCO TENSO TENOR TENAZ TEMOR TELON
+      TELAR TEDIO TARTA TARRO TAROT TAPON TAPIZ TANGO TANDA TALLA
+      TALCO TABLA SUTIL SUSTO SURCO SUERO SUDOR SOPLO SONDA SOBRA
+      SITIO SIGNO SIFON SEXTO SESGO SERIE SEPIA SENDA SELLO SAZON
+      SAUNA SAUCE SATEN SARNA SANTO SALVO SALON SALMO SALDO SAJON
+      SAGAZ SAETA RUPIA RUMOR RUMBO RUMBA RUINA RUEGO RUBOR ROSCA
+      RONDA RONCO ROMBO ROLLO RODEO ROCIO ROBLE RIVAL RISCO RIÑON
+      RIGOR RIEGO RESTO RESTA RESMA RENAL REINO REGIO RECTO RECTA
+      RECIO RATON RASPA RASGO RAPTO RAPAZ RANGO RAMPA RALLO RADAR
+      RACHA RABIA QUINA QUEMA QUEJA PURGA PUNTA PUÑAL PUGNA PUDOR
+      PROLE PRISA PRESO PRADO POTRO POSTE PORTE PORRA POMPA POLVO
+      POLEA POLEN POLCA POLAR POEMA PODIO PLUMA PLENO PLEBE PLATO
+      PLANO PLAGA PIZCA PISTA PINTA PINAR PILAR PIEZA PICOR PESCA
+      PERRA PERNO PEANA PAUSA PAUTA PATIO PATIN PASEO PARTO PARTE
+      PARRA PARDO PARCO PANZA PANAL PALTA PALMO PALMA PALCO PAJAR
+      PACTO OXIDO OVALO OVEJA OSTRA ORUGA ORINA ORDEN OPERA OPACO
+      OMEGA OLIVO OLIVA OLAJE OJOTA OJIVA OJERA OHMIO OESTE OBVIO
+      OBESO NUEVE NORTE NORMA NOBLE NIVEL NINFA NIMIO NIMBO NICHO
+      NECIO NAVAL NARDO NAIPE MUTUO MUSLO MUSGO MURAL MURGA MUÑON
+      MULTA MUGRE MUECA MOVIL MOTIN MOTEL MOSTO MOSCA MORRO MORBO
+      MORAL MONJE MONJA MOMIA MOLDE MOLAR MODEM MOCHO MITIN MISMO
+      MISIL MIRON MIRLO MIOMA MIEDO MICRO MICRA METRO MESON MERMA
+      MENOR MENEO MECHA MAYOR MATON MATIZ MARTE MARRA MAREO MARCO
+      MARCA MANTO MANTA MANSO MANIA MANGA MANDO MANCO MAMUT MAMBO
+      MALVA MALTA MAGRO MAGNO MAGMA MAFIA MACRO MACHO LUMEN LUCRO
+      LONJA LOGRO LOGIA LLAMA LLAGA LITRO LITIO LISTO LIRIO LINDO
+      LINEA LINCE LIMBO LIDER LIDIA LICOR LICEO LIBRE LIBRA LETAL
+      LERDO LEPRA LENTE LEMUR LEGUA LEGAL LAURO LATON LATIN LATEX
+      LASCA LARVA LAPSO LAICO LACRE LACIO LABIA LABOR BURLA BUCEO
+      BUZON CABRA CACAO CAJON CALMA CALVO CANAL CANOA CAPAZ CARPA
+      CARTA CAUSA CEBRA CEDRO CELDA CERDO CESTA CHAPA CHIVO CHOZA
+      CICLO CIEGO CIFRA CINCO CINTA CIRCO CISNE CIVIL CLAVE COBRA
+      COJIN COLMO COMBA COMUN COPIA CORTE COSTO CRUDO CRUEL CUAJO
+      CUEVA CULPA CULTO CUOTA CUPON CURIA CURSO CURVA DARDO DATIL
+      DELTA DENSO DIANA DICHA DIETA DIGNO DIQUE DISCO DIVAN DOCIL
+      DOGMA DOLAR DRAMA DROGA DUELO DUEÑO DUPLA EBANO EBRIO EDEMA
+      ELITE ENANO ENCIA ENERO ENOJO ENVIO EPICO EPOCA ERIZO ERROR
+      ESPIA ESQUI ETAPA ETICA ETNIA EXITO EXODO EXTRA FAENA FALLA
+      FALLO FALSO FALTA FANGO FARDO FAROL FARRA FARSA FATAL FATUO
+      FAUNA FAVOR FECHA FELPA FEMUR FENIX FERIA FEROZ FEUDO FIBRA
+      FICHA FIERA FILME FILON FINAL FINCA FINTA FIRMA FIRME FISCO
+      FLAMA FLECO FLEMA FLETE FLOJO FLORA FLOTA FLOTE FLUJO FLUOR
+      FOBIA FOCAL FOGON FOLIO FONDA FONDO FORJA FORMA FORRO FOSIL
+      FRASE FRENO FRISO FRITO FRUTO FUERO FUGAZ FULAR FUNDA FURIA
+      FUROR FUSIL FUSTA FUTIL GABAN GAITA GALAN GALGO GALLO GALON
+      GAMBA GAMMA GANGA GANSO GARBO GARRA GARZA GASTO GEMIR GENIO
+      GESTA GESTO GLOSA GNOMO GOFIO GOFRE GORDA GOTEO GOZNE GRADA
+      GRADO GRAFO GRAJO GRAMO GRANO GRAPA GRASA GRATO GRAVA GRAVE
+      GRECA GREDA GRIAL GRIFO GRIMA GRIPE GRUMO GRUPO GRUTA GUANO
+      GUAPO GUASA GUATA GUETO GUION GUISO GUITA
+    `;
+
+    // Respaldo de plurales frecuentes para validación (nunca salen como solución)
+    const COMMON_PLURALS_FALLBACK = `
+      GAFAS CASAS MESAS PERAS GATOS MANOS BOTAS LUCES NUBES ROCAS
+      NIÑOS NIÑAS HIJOS HIJAS DEDOS PECES PANES AGUAS VINOS JUGOS
+      CAFES TEJAS ISLAS MARES LAGOS POZOS RAYOS HORAS ALBAS OIDOS
+      PELOS CEJAS ROPAS JOYAS LANAS SEDAS HILOS PALAS PICOS ARMAS
+      BALAS MINAS GOLAS METAS CINES OBRAS NOTAS COROS MITOS FOTOS
+      ROJOS ROSAS LILAS BAJOS RICOS CAROS DUROS MALOS OTROS TODOS
+      POCOS SOLOS DAÑOS LEÑAS MAÑAS MOÑOS PAÑOS PEÑAS PIÑAS PUÑOS
+      RIÑAS ROÑAS SEÑAS VIÑAS ZUMOS ZONAS YEMAS YATES VOTOS VIVAS
+      VIDAS VENAS VELAS VAYAS VASOS VAGOS VACAS URNAS URBES TUBOS
+      TOROS TONOS TOMAS TIZAS TIPOS TEMAS TEJAS TAZAS TASAS TAJOS
+      TACOS SUMAS SOPAS SOLAS SOFAS SETAS SESOS SERES SENOS SEDAS
+      SECAS SEBOS SAYAS SAPOS SANOS SALAS RUTAS RUSOS RULOS RUDOS
+      RUBIS ROSAS ROJAS ROBOS RIZOS RITOS RISAS RIFAS RICAS REZOS
+      RETOS RESES REMOS REJAS RECES RAYAS RATOS RATAS RAROS RARAS
+      RANAS RAMOS RAMAS RALOS RABOS PUROS PURAS PUÑOS POZOS POYOS
+      POSAS POLOS PITAS PISOS PIPAS PINOS PILAS PIJOS PIJAS PICOS
+      PESOS PESAS PECES PECAS PAYAS PAVOS PATAS PASOS PASAS PAROS
+      PARES PARAS PAPAS PAÑOS PANES PALOS PALAS PAJAS PAGOS PAGAS
+      OTRAS OSEOS OSEAS ORTOS ONZAS ONDAS OLLAS OLIOS OGROS ODIOS
+      OCRES OCIOS OBRAS NUDOS NOTAS NONOS NOMOS NIZAS NIDOS NEXOS
+      NAVES NATOS NATAS NAPAS NANAS NABOS MUSAS MUROS MULOS MULAS
+      MUDOS MUDAS MUCOS MOTOS MOTAS MORAS MOÑOS MONOS MONAS MOHOS
+      MODOS MODAS MITOS MISAS MINAS MIMOS MILES METAS MESES MESAS
+      MEMOS MATES MATAS MASAS MARES MARAS MAPAS MANOS MAMAS MALOS
+      MALAS MAGOS MAGAS MACAS LUTOS LUSOS LUPAS LUNAS LUJOS LOTES
+      LOROS LORES LONAS LOMOS LOGOS LOCOS LOCAS LOBOS LOBAS LIZAS
+      LISOS LISAS LIRAS LIMAS LIJAS LIGAS LEYES LEVES LESOS LEÑOS
+      LEÑAS LEGOS LAZOS LAXOS LAXAS LATAS LARES LAPAS LANAS LAMAS
+      LAGOS LADOS
+    `;
+
+    // Normalización estricta a 5 letras (A-Z y Ñ, sin tildes)
+    const cleanWord = (w) =>
+      w.trim()
+        .toUpperCase()
+        .normalize('NFD')
+        .replace(/([AEIOUÜaeiouü])\u0301/g, '$1')
+        .replace(/([Uu])\u0308/g, '$1')
+        .replace(/N\u0303/g, 'Ñ')
+        .replace(/n\u0303/g, 'Ñ')
+        .replace(/[\u0300-\u036f]/g, '');
+
+    // Ninguna solución termina en "S" para garantizar 100% que nunca salga un plural
+    const SOLUTIONS = Array.from(
+      new Set(
+        RAW_SOLUTIONS.split(/\s+/)
+          .map(cleanWord)
+          .filter((w) => /^[A-ZÑ]{5}$/.test(w) && !w.endsWith('S'))
+      )
+    );
+
+    // Diccionario de validación en memoria (soluciones + plurales de respaldo + GitHub/jsDelivr)
+    const VALID_WORDS = new Set([
+      ...SOLUTIONS,
+      ...COMMON_PLURALS_FALLBACK.split(/\s+/)
+        .map(cleanWord)
+        .filter((w) => /^[A-ZÑ]{5}$/.test(w))
+    ]);
+
+    /* =========================================================================
+       2. SONIDOS SINTETIZADOS (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = 'sine', volume = 0.08, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (_) {}
+    }
+
+    const SFX = {
+      key: () => playTone(460, 0.05, 'triangle', 0.05),
+      backspace: () => playTone(300, 0.05, 'triangle', 0.04),
+      mark: (level) => {
+        const freqs = [320, 260, 520, 680];
+        playTone(freqs[level] || 400, 0.09, 'sine', 0.07);
+      },
+      submit: () => {
+        playTone(420, 0.08, 'sine', 0.06, 0);
+        playTone(540, 0.1, 'sine', 0.06, 0.07);
+      },
+      error: () => {
+        playTone(190, 0.12, 'sawtooth', 0.06, 0);
+        playTone(150, 0.15, 'sawtooth', 0.06, 0.1);
+      },
+      win: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, 0.22, 'triangle', 0.09, idx * 0.09);
+        });
+      },
+      lose: () => {
+        [340, 290, 230].forEach((f, idx) => {
+          playTone(f, 0.22, 'sine', 0.07, idx * 0.12);
+        });
+      }
+    };
+
+    /* =========================================================================
+       3. UTILIDADES DE FECHA Y PALABRA DIARIA DETERMINISTA
+       ========================================================================= */
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(dateKey) {
+      const [y, m, d] = dateKey.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    // Hash determinista FNV-1a sobre YYYY-MM-DD para elegir siempre la misma palabra mundial ese día
+    function getDailyWord(dateKey) {
+      let hash = 2166136261;
+      const str = `WordleMike-ES-${dateKey}`;
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const idx = Math.abs(hash) % SOLUTIONS.length;
+      return SOLUTIONS[idx];
+    }
+
+    function getRandomPracticeWord() {
+      return SOLUTIONS[Math.floor(Math.random() * SOLUTIONS.length)];
+    }
+
+    /* =========================================================================
+       4. ALGORITMO WORDLE 500 Y EVALUACIÓN REAL POR POSICIÓN
+       ========================================================================= */
+    const MAX_ROWS = 8;
+    const WORD_LEN = 5;
+
+    function evaluateWordle500(guess, target) {
+      let greens = 0;
+      let yellows = 0;
+      const targetCounts = {};
+      const unmatchedGuess = [];
+
+      // 1) Verdes exactas
+      for (let i = 0; i < WORD_LEN; i++) {
+        if (guess[i] === target[i]) {
+          greens++;
+        } else {
+          targetCounts[target[i]] = (targetCounts[target[i]] || 0) + 1;
+          unmatchedGuess.push(guess[i]);
+        }
+      }
+
+      // 2) Amarillas con las letras restantes
+      for (const ch of unmatchedGuess) {
+        if (targetCounts[ch] && targetCounts[ch] > 0) {
+          yellows++;
+          targetCounts[ch]--;
+        }
+      }
+
+      // 3) Rojas
+      const reds = WORD_LEN - greens - yellows;
+      return { greens, yellows, reds };
+    }
+
+    // Devuelve los colores reales por posición (3 verde, 2 amarillo, 1 rojo) respetando repetidas
+    function evaluateLetterMarks(guess, target) {
+      const result = [1, 1, 1, 1, 1];
+      const remaining = {};
+
+      // 1) Verdes exactas
+      for (let i = 0; i < WORD_LEN; i++) {
+        if (guess[i] === target[i]) {
+          result[i] = 3;
+        } else {
+          remaining[target[i]] = (remaining[target[i]] || 0) + 1;
+        }
+      }
+
+      // 2) Amarillas con las letras restantes
+      for (let i = 0; i < WORD_LEN; i++) {
+        if (result[i] === 3) continue;
+        const ch = guess[i];
+        if (remaining[ch] && remaining[ch] > 0) {
+          result[i] = 2;
+          remaining[ch]--;
+        }
+      }
+
+      return result;
+    }
+
+    /* =========================================================================
+       5. ESTADO DEL JUEGO Y PERSISTENCIA LOCAL SEGURA
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      dailyState: 'wordlemike_daily_v1',
+      stats: 'wordlemike_stats_v1',
+      nickname: 'wordlemike_nickname_v1',
+      clientId: 'wordlemike_client_id_v1',
+      sound: 'wordlemike_sound_v1',
+      localRank: 'wordlemike_local_rank_v1'
+    };
+
+    function safeStorageGet(key, fallback = null) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
+    }
+
+    function getOrCreateClientId() {
+      let id = safeStorageGet(STORAGE_KEYS.clientId, null);
+      if (!id) {
+        id = 'wm_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        safeStorageSet(STORAGE_KEYS.clientId, id);
+      }
+      return id;
+    }
+
+    const clientId = getOrCreateClientId();
+    let currentMode = 'daily'; // 'daily' | 'practice'
+    let todayKey = getTodayKey();
+    let targetWord = getDailyWord(todayKey);
+    let practiceSession = null; // Mantiene el progreso del modo infinito al cambiar a Diario
+
+    let state = {
+      dateKey: todayKey,
+      guesses: [],       // [{ word: 'BROMA', clues: {greens, yellows, reds} }]
+      marks: [],         // Matriz [row][col] -> 0 gris, 1 rojo, 2 amarillo, 3 verde
+      activeRow: Array.from({ length: WORD_LEN }, () => ({ char: '', auto: false })),
+      cursor: 0,
+      status: 'playing', // 'playing' | 'won' | 'lost'
+      startTime: Date.now(),
+      elapsedSec: 0,
+      scoreSubmitted: false,
+      syncedToCloud: false,
+      revealed: false
+    };
+
+    let revealTimers = [];
+    let activeRevealContext = null;
+
+    let stats = safeStorageGet(STORAGE_KEYS.stats, {
+      played: 0,
+      wins: 0,
+      streak: 0,
+      maxStreak: 0,
+      dist: [0, 0, 0, 0, 0, 0, 0, 0]
+    });
+
+    const savedSound = safeStorageGet(STORAGE_KEYS.sound, true);
+    soundEnabled = savedSound !== false;
+
+    /* =========================================================================
+       6. DESCARGA ASÍNCRONA DEL DICCIONARIO COMPLETO (CON PLURALES Y FLEXIONES)
+       ========================================================================= */
+    async function loadGitHubDictionary() {
+      const sources = [
+        {
+          name: 'jsDelivr (an-array-of-spanish-words)',
+          type: 'json',
+          url: 'https://cdn.jsdelivr.net/gh/words/an-array-of-spanish-words@master/index.json'
+        },
+        {
+          name: 'jsDelivr (JorgeDuenasLerin)',
+          type: 'txt',
+          url: 'https://cdn.jsdelivr.net/gh/JorgeDuenasLerin/diccionario-espanol-txt@master/0_palabras_todas.txt'
+        },
+        {
+          name: 'GitHub (an-array-of-spanish-words)',
+          type: 'json',
+          url: 'https://raw.githubusercontent.com/words/an-array-of-spanish-words/master/index.json'
+        },
+        {
+          name: 'GitHub (JorgeDuenasLerin)',
+          type: 'txt',
+          url: 'https://raw.githubusercontent.com/JorgeDuenasLerin/diccionario-espanol-txt/master/0_palabras_todas.txt'
+        },
+        {
+          name: 'jsDelivr (javierarce)',
+          type: 'txt',
+          url: 'https://cdn.jsdelivr.net/gh/javierarce/palabras@master/listado-general.txt'
+        },
+        {
+          name: 'GitHub (javierarce)',
+          type: 'txt',
+          url: 'https://raw.githubusercontent.com/javierarce/palabras/master/listado-general.txt'
+        }
+      ];
+
+      let loadedAnyLive = false;
+
+      for (const source of sources) {
+        try {
+          const res = await fetch(source.url, { cache: 'force-cache' });
+          if (!res.ok) continue;
+
+          let rawList = [];
+          if (source.type === 'json') {
+            const data = await res.json();
+            if (Array.isArray(data)) rawList = data;
+          } else {
+            const text = await res.text();
+            rawList = text.split(/\r?\n/);
+          }
+
+          let added = 0;
+          for (let i = 0; i < rawList.length; i++) {
+            const w = cleanWord(String(rawList[i]));
+            if (w.length === 5 && /^[A-ZÑ]{5}$/.test(w)) {
+              if (!VALID_WORDS.has(w)) {
+                VALID_WORDS.add(w);
+                added++;
+              }
+            }
+          }
+
+          if (added > 500) {
+            loadedAnyLive = true;
+            updateDictUI(true);
+            // Si ya superamos las 12.000 palabras (incluyendo flexiones y plurales), terminamos
+            if (VALID_WORDS.size >= 12000) return;
+          }
+        } catch (_) {
+          // Continúa al siguiente mirror
+        }
+      }
+
+      updateDictUI(loadedAnyLive);
+    }
+
+    function updateDictUI(isLive) {
+      const dot = document.getElementById('dict-dot');
+      const mini = document.getElementById('dict-mini-status');
+      if (!dot || !mini) return;
+
+      dot.classList.remove('bg-amber-400', 'animate-pulse', 'bg-emerald-400', 'bg-slate-400');
+      if (isLive) {
+        dot.classList.add('bg-emerald-400');
+        mini.textContent = `${VALID_WORDS.size.toLocaleString('es-ES')} palabras`;
+      } else {
+        dot.classList.add('bg-amber-400');
+        mini.textContent = `${VALID_WORDS.size.toLocaleString('es-ES')} palabras (local)`;
+      }
+    }
+
+    /* =========================================================================
+       7. FIREBASE FIRESTORE (RANKING DIARIO — SOLO MODO DIARIO)
+       ========================================================================= */
+    // 👇 PARA ACTIVAR EL RANKING GLOBAL EN TU WEB ONLINE GRATIS:
+    // Sustituye null por el objeto firebaseConfig de tu proyecto en Firebase (ver guia_publicar_online.md)
+    const MY_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyC_M1D78PGrnzaNXvvr1rVuZuMuKZOWRaQ",
+        authDomain: "wordle-mike.firebaseapp.com",
+        projectId: "wordle-mike",
+        storageBucket: "wordle-mike.firebasestorage.app",
+        messagingSenderId: "167879899944",
+        appId: "1:167879899944:web:88258fe4b35e326a3dee1d",
+        measurementId: "G-ST4TSTN2YS"
+    };
+
+    let db = null;
+    let auth = null;
+    let firebaseUser = null;
+    let firebaseReady = false;
+    let useCustomFirebase = false;
+    let rankingUnsubscribe = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'wordlemike-default';
+
+    function getRankingCollectionRef() {
+      if (useCustomFirebase) {
+        return collection(db, 'daily_scores');
+      }
+      return collection(db, 'artifacts', appId, 'public', 'data', 'daily_scores');
+    }
+
+    function getRankingDocRef(docId) {
+      if (useCustomFirebase) {
+        return doc(db, 'daily_scores', docId);
+      }
+      return doc(db, 'artifacts', appId, 'public', 'data', 'daily_scores', docId);
+    }
+
+    async function initFirebase() {
+      try {
+        let config = null;
+        if (MY_FIREBASE_CONFIG) {
+          config = MY_FIREBASE_CONFIG;
+          useCustomFirebase = true;
+        } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          useCustomFirebase = false;
+        }
+
+        if (!config) {
+          renderLocalRankingFallback();
+          return;
+        }
+
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (!useCustomFirebase && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          firebaseUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          firebaseUser = cred.user;
+        }
+
+        firebaseReady = true;
+        subscribeDailyRanking();
+
+        // Si el jugador ya terminó la partida diaria antes de conectarse Firebase, sincronizarla automáticamente
+        const savedDaily = safeStorageGet(STORAGE_KEYS.dailyState, null);
+        if (savedDaily && savedDaily.dateKey === todayKey && savedDaily.status !== 'playing' && !savedDaily.syncedToCloud) {
+          const nick = safeStorageGet(STORAGE_KEYS.nickname, '') || 'Anónimo';
+          await saveDailyScore(nick, true, savedDaily);
+        }
+      } catch (err) {
+        console.warn('Firebase no disponible, usando modo local:', err);
+        firebaseReady = false;
+        renderLocalRankingFallback();
+      }
+    }
+
+    function subscribeDailyRanking() {
+      if (!firebaseReady || !db || !firebaseUser) return;
+      if (rankingUnsubscribe) rankingUnsubscribe();
+
+      const colRef = getRankingCollectionRef();
+      rankingUnsubscribe = onSnapshot(
+        colRef,
+        (snapshot) => {
+          const allToday = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.dateKey === todayKey) {
+              allToday.push(data);
+            }
+          });
+          renderRankingData(allToday, false);
+        },
+        (err) => {
+          console.warn('Error leyendo ranking:', err);
+          renderLocalRankingFallback();
+        }
+      );
+    }
+
+    // Registra o actualiza la marca del MODO DIARIO (nunca actúa en modo infinito/práctica)
+    async function saveDailyScore(nickname, silent = false, dailyTargetState = null) {
+      const targetState = dailyTargetState || (currentMode === 'daily' ? state : null);
+      if (!targetState || targetState.dateKey !== todayKey || targetState.status === 'playing') {
+        return;
+      }
+
+      const trimmed = (nickname || '').trim().slice(0, 16);
+      const cleanNick = trimmed || 'Anónimo';
+      if (trimmed) {
+        safeStorageSet(STORAGE_KEYS.nickname, trimmed);
+      }
+
+      const entry = {
+        dateKey: todayKey,
+        clientId: clientId,
+        nickname: cleanNick,
+        won: targetState.status === 'won',
+        attempts: targetState.guesses.length,
+        elapsedSec: targetState.elapsedSec,
+        updatedAt: Date.now()
+      };
+
+      // Guardar o actualizar siempre en respaldo local (sin duplicar al mismo jugador)
+      const localList = safeStorageGet(STORAGE_KEYS.localRank, []);
+      const filtered = localList.filter((e) => !(e.dateKey === todayKey && (e.clientId === clientId || (!e.clientId && e.nickname === cleanNick))));
+      filtered.push(entry);
+      safeStorageSet(STORAGE_KEYS.localRank, filtered);
+
+      targetState.scoreSubmitted = true;
+
+      if (firebaseReady && db && firebaseUser) {
+        try {
+          const docId = `${todayKey}_${firebaseUser.uid}`;
+          const docRef = getRankingDocRef(docId);
+          await setDoc(docRef, { ...entry, uid: firebaseUser.uid });
+          targetState.syncedToCloud = true;
+          if (!silent) {
+            showToast('¡Apodo actualizado en el Ranking Diario!', 'success');
+          }
+        } catch (err) {
+          console.warn('Error guardando en Firestore:', err);
+          renderLocalRankingFallback();
+          if (!silent) {
+            showToast('Apodo actualizado localmente (sin conexión al servidor)', 'info');
+          }
+        }
+      } else {
+        renderLocalRankingFallback();
+        if (!silent) {
+          showToast('¡Apodo actualizado en el Ranking Diario!', 'success');
+        }
+      }
+
+      // Persistir cambios del estado diario
+      safeStorageSet(STORAGE_KEYS.dailyState, targetState);
+      if (currentMode === 'daily' && state === targetState) {
+        persistDailyState();
+      }
+    }
+
+    function renderLocalRankingFallback() {
+      const localList = safeStorageGet(STORAGE_KEYS.localRank, []).filter((e) => e.dateKey === todayKey);
+      renderRankingData(localList, true);
+    }
+
+    function renderRankingData(entries, isLocal) {
+      const total = entries.length;
+      const winners = entries.filter((e) => e.won);
+      const pct = total > 0 ? Math.round((winners.length / total) * 100) : 0;
+
+      document.getElementById('rank-global-total').textContent = total;
+      document.getElementById('rank-global-pct').textContent = `${pct}%`;
+      document.getElementById('rank-status-note').textContent = isLocal
+        ? 'Ranking local del dispositivo (configura Firebase para ranking global)'
+        : `Ranking global en directo · ${formatDisplayDate(todayKey)}`;
+
+      // Ordenar en memoria: menos intentos primero, luego menor tiempo
+      winners.sort((a, b) => {
+        if (a.attempts !== b.attempts) return a.attempts - b.attempts;
+        return (a.elapsedSec || 9999) - (b.elapsedSec || 9999);
+      });
+
+      const top15 = winners.slice(0, 15);
+      const listEl = document.getElementById('ranking-list');
+      if (top15.length === 0) {
+        listEl.innerHTML = `<div class="p-5 text-center text-slate-500">Aún no hay ganadores hoy. ¡Sé el primero en completarlo!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = top15
+        .map((item, idx) => {
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+          const timeStr = formatTime(item.elapsedSec || 0);
+          const safeName = escapeHtml(item.nickname || 'Anónimo');
+          return `
+            <div class="grid grid-cols-12 items-center px-3 py-2.5 ${idx < 3 ? 'bg-emerald-500/5' : ''}">
+              <span class="col-span-2 font-bold ${idx < 3 ? 'text-base' : 'text-slate-400'}">${medal}</span>
+              <span class="col-span-5 font-semibold text-slate-200 truncate pr-2">${safeName}</span>
+              <span class="col-span-2 text-center font-mono font-bold text-emerald-400">${item.attempts}/8</span>
+              <span class="col-span-3 text-right font-mono text-slate-400">${timeStr}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    /* =========================================================================
+       8. LÓGICA DE DEDUCCIÓN INTERACTIVA Y AUTO-RELLENO DE VERDES
+       ========================================================================= */
+    function getColumnGreenLetters() {
+      const greens = Array(WORD_LEN).fill('');
+      for (let r = 0; r < state.guesses.length; r++) {
+        for (let c = 0; c < WORD_LEN; c++) {
+          if (state.marks[r] && state.marks[r][c] === 3) {
+            greens[c] = state.guesses[r].word[c];
+          }
+        }
+      }
+      return greens;
+    }
+
+    function syncActiveRowWithGreens(changedCol, newGreenLetter) {
+      if (state.status !== 'playing') return;
+      const cell = state.activeRow[changedCol];
+      if (newGreenLetter) {
+        if (!cell.char || cell.char === '-' || cell.auto) {
+          state.activeRow[changedCol] = { char: newGreenLetter, auto: true };
+        }
+      } else {
+        if (cell.auto) {
+          state.activeRow[changedCol] = { char: '', auto: false };
+        }
+      }
+      advanceCursorToNextEmpty();
+    }
+
+    function applyAllGreensToActiveRow(forceOverwrite = false) {
+      if (state.status !== 'playing') return;
+      const greens = getColumnGreenLetters();
+      for (let c = 0; c < WORD_LEN; c++) {
+        if (greens[c]) {
+          if (forceOverwrite || !state.activeRow[c].char || state.activeRow[c].char === '-' || state.activeRow[c].auto) {
+            state.activeRow[c] = { char: greens[c], auto: true };
+          }
+        }
+      }
+      advanceCursorToNextEmpty();
+    }
+
+    function advanceCursorToNextEmpty() {
+      const firstEmpty = state.activeRow.findIndex((cell) => !cell.char);
+      if (firstEmpty !== -1) {
+        state.cursor = firstEmpty;
+      } else {
+        const firstDash = state.activeRow.findIndex((cell) => cell.char === '-');
+        state.cursor = firstDash !== -1 ? firstDash : WORD_LEN - 1;
+      }
+    }
+
+    function handleSubmittedTileClick(rowIdx, colIdx) {
+      if (state.status !== 'playing') return;
+      if (!state.marks[rowIdx]) state.marks[rowIdx] = [0, 0, 0, 0, 0];
+      const prev = state.marks[rowIdx][colIdx];
+      const next = (prev + 1) % 4; // 0 Gris -> 1 Rojo -> 2 Amarillo -> 3 Verde -> 0 Gris
+      state.marks[rowIdx][colIdx] = next;
+
+      SFX.mark(next);
+
+      if (next === 3 || prev === 3) {
+        const colGreens = getColumnGreenLetters();
+        syncActiveRowWithGreens(colIdx, colGreens[colIdx]);
+      }
+
+      persistDailyState();
+      renderBoard();
+      renderKeyboard();
+    }
+
+    function clearRowMarks(rowIdx) {
+      if (state.status !== 'playing') return;
+      if (!state.marks[rowIdx]) return;
+      const hadGreenCols = [];
+      for (let c = 0; c < WORD_LEN; c++) {
+        if (state.marks[rowIdx][c] === 3) hadGreenCols.push(c);
+      }
+      state.marks[rowIdx] = [0, 0, 0, 0, 0];
+
+      if (hadGreenCols.length > 0) {
+        const colGreens = getColumnGreenLetters();
+        hadGreenCols.forEach((c) => syncActiveRowWithGreens(c, colGreens[c]));
+      }
+
+      SFX.mark(0);
+      persistDailyState();
+      renderBoard();
+      renderKeyboard();
+    }
+
+    /* =========================================================================
+       9. ENTRADA DE TECLADO (ESCRITURA, HUECOS "-", BORRADO, ENVÍO Y REVELACIÓN)
+       ========================================================================= */
+    function handleLetterInput(letter) {
+      if (state.status !== 'playing') return;
+      const col = state.cursor;
+
+      state.activeRow[col] = { char: letter, auto: false };
+      SFX.key();
+
+      let nextPos = -1;
+      for (let i = col + 1; i < WORD_LEN; i++) {
+        if (!state.activeRow[i].char) {
+          nextPos = i;
+          break;
+        }
+      }
+      if (nextPos !== -1) {
+        state.cursor = nextPos;
+      } else if (col < WORD_LEN - 1) {
+        state.cursor = col + 1;
+      }
+
+      renderBoard(true, col);
+    }
+
+    function handleBackspace() {
+      if (state.status !== 'playing') return;
+      const col = state.cursor;
+
+      if (state.activeRow[col].char) {
+        state.activeRow[col] = { char: '', auto: false };
+      } else if (col > 0) {
+        state.cursor = col - 1;
+        state.activeRow[state.cursor] = { char: '', auto: false };
+      }
+
+      SFX.backspace();
+      renderBoard();
+    }
+
+    function handleSubmit() {
+      if (state.status !== 'playing') return;
+
+      const word = state.activeRow.map((c) => c.char).join('');
+      if (word.includes('-')) {
+        SFX.error();
+        shakeActiveRow();
+        showToast('Sustituye los huecos (-) por letras para enviar', 'error');
+        return;
+      }
+
+      if (word.length < WORD_LEN || !/^[A-ZÑ]{5}$/.test(word)) {
+        SFX.error();
+        shakeActiveRow();
+        showToast('Faltan letras para completar la palabra', 'error');
+        return;
+      }
+
+      if (!VALID_WORDS.has(word)) {
+        SFX.error();
+        shakeActiveRow();
+        showToast(`"${word}" no está en el diccionario`, 'error');
+        return;
+      }
+
+      // Evaluar con Wordle 500
+      const clues = evaluateWordle500(word, targetWord);
+      const submittedRowIdx = state.guesses.length;
+
+      state.guesses.push({ word, clues });
+      // Si el intento tiene 5 rojas, marcamos automáticamente toda la palabra en rojo (editable/borrable)
+      state.marks.push(clues.reds === 5 ? [1, 1, 1, 1, 1] : [0, 0, 0, 0, 0]);
+
+      SFX.submit();
+
+      // Preparar siguiente fila o finalizar partida
+      if (word === targetWord) {
+        state.status = 'won';
+        state.revealed = false;
+        state.elapsedSec = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
+        triggerHappyLogo(true);
+        persistDailyState();
+        renderBoard(false, -1, submittedRowIdx);
+        renderKeyboard();
+        finishGame(true);
+        return;
+      } else if (state.guesses.length >= MAX_ROWS) {
+        state.status = 'lost';
+        state.revealed = false;
+        state.elapsedSec = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
+        persistDailyState();
+        renderBoard(false, -1, submittedRowIdx);
+        renderKeyboard();
+        finishGame(false);
+        return;
+      } else {
+        triggerHappyLogo(false);
+        // Limpiar fila activa y auto-rellenar las verdes deducidas
+        state.activeRow = Array.from({ length: WORD_LEN }, () => ({ char: '', auto: false }));
+        applyAllGreensToActiveRow(false);
+      }
+
+      persistDailyState();
+      renderBoard(false, -1, submittedRowIdx);
+      renderKeyboard();
+    }
+
+    // Muestra u oculta el banner superior con la palabra revelada tras terminar y mostrar colores
+    function updateSecretBanner(animate = false) {
+      const banner = document.getElementById('secret-reveal-banner');
+      const labelEl = document.getElementById('secret-reveal-label');
+      const wordEl = document.getElementById('secret-reveal-word');
+      if (!banner || !labelEl || !wordEl) return;
+
+      if (state.status !== 'playing' && state.revealed) {
+        labelEl.textContent = currentMode === 'daily'
+          ? 'La palabra del día de hoy era:'
+          : 'La palabra secreta era:';
+        wordEl.textContent = targetWord;
+
+        banner.classList.remove('hidden', 'anim-banner-in');
+        banner.classList.add('flex');
+        if (animate) {
+          void banner.offsetWidth;
+          banner.classList.add('anim-banner-in');
+        }
+      } else {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex', 'anim-banner-in');
+      }
+    }
+
+    // Cancela animaciones pendientes si el usuario cambia de modo a mitad de la revelación
+    function cancelRevealAnimation(finalizeMarks = true) {
+      if (revealTimers.length > 0) {
+        revealTimers.forEach((id) => clearTimeout(id));
+        revealTimers = [];
+      }
+      if (finalizeMarks && activeRevealContext) {
+        const { targetState, targetSecret, mode } = activeRevealContext;
+        targetState.marks = targetState.guesses.map((g) => evaluateLetterMarks(g.word, targetSecret));
+        targetState.revealed = true;
+        if (mode === 'daily') {
+          safeStorageSet(STORAGE_KEYS.dailyState, targetState);
+        }
+      }
+      activeRevealContext = null;
+    }
+
+    // Quita con fluidez las deducciones del jugador y voltea en cascada los colores reales
+    function animateEndgameReveal(won) {
+      cancelRevealAnimation(false);
+
+      const sessionState = state;
+      const sessionTarget = targetWord;
+      const sessionMode = currentMode;
+      const realMarks = sessionState.guesses.map((g) => evaluateLetterMarks(g.word, sessionTarget));
+
+      activeRevealContext = { targetState: sessionState, targetSecret: sessionTarget, mode: sessionMode };
+
+      const schedule = (fn, ms) => {
+        const id = setTimeout(fn, ms);
+        revealTimers.push(id);
+      };
+
+      // Fase 1: tras completarse el giro del último intento, difuminamos tus colores a gris neutro
+      const clearStart = 520;
+      schedule(() => {
+        if (state !== sessionState) return;
+        const tiles = document.querySelectorAll('#board .tile.submitted');
+        tiles.forEach((tile) => {
+          tile.classList.remove('anim-flip', 'mark-1', 'mark-2', 'mark-3');
+          tile.style.animationDelay = '';
+          tile.classList.add('clearing-mark', 'mark-0');
+        });
+      }, clearStart);
+
+      // Fase 2: cascada fluida mostrando los colores reales de cada letra
+      const revealStart = clearStart + 440;
+      let maxFinishTime = revealStart;
+
+      for (let r = 0; r < sessionState.guesses.length; r++) {
+        for (let c = 0; c < WORD_LEN; c++) {
+          const delay = revealStart + r * 115 + c * 65;
+          const colorCode = realMarks[r][c];
+          maxFinishTime = Math.max(maxFinishTime, delay + 460);
+
+          schedule(() => {
+            if (state !== sessionState) return;
+            const tile = document.querySelector(`#board .tile[data-row="${r}"][data-col="${c}"]`);
+            if (!tile) return;
+            tile.classList.remove('clearing-mark', 'anim-reveal-flip');
+            void tile.offsetWidth;
+            tile.classList.add('anim-reveal-flip');
+
+            schedule(() => {
+              if (state !== sessionState) return;
+              tile.classList.remove('mark-0', 'mark-1', 'mark-2', 'mark-3');
+              tile.classList.add(`mark-${colorCode}`);
+            }, 210);
+          }, delay);
+        }
+      }
+
+      // Fase 3: consolidar colores reales, mostrar banner superior y abrir resumen
+      schedule(() => {
+        sessionState.marks = realMarks;
+        sessionState.revealed = true;
+        activeRevealContext = null;
+        revealTimers = [];
+
+        if (sessionMode === 'daily') {
+          safeStorageSet(STORAGE_KEYS.dailyState, sessionState);
+        }
+
+        if (state !== sessionState) return;
+
+        renderBoard();
+        renderKeyboard();
+        updateSecretBanner(true);
+
+        if (won) {
+          SFX.win();
+          launchConfetti();
+        } else {
+          SFX.lose();
+        }
+
+        schedule(() => {
+          if (state === sessionState) {
+            openEndgameModal();
+          }
+        }, 420);
+      }, maxFinishTime + 80);
+    }
+
+    // Animación fluida del logo (indiBola -> indiHappy con agrandamiento -> indiBola)
+    let logoHappyTimer = null;
+    function triggerHappyLogo(isWin = false) {
+      const logoEl = document.getElementById('brand-logo');
+      if (!logoEl) return;
+
+      if (logoHappyTimer) {
+        clearTimeout(logoHappyTimer);
+        logoHappyTimer = null;
+      }
+
+      logoEl.classList.remove('is-happy', 'is-win');
+      void logoEl.offsetWidth;
+      logoEl.classList.add('is-happy');
+      if (isWin) {
+        logoEl.classList.add('is-win');
+      }
+
+      logoHappyTimer = setTimeout(() => {
+        logoEl.classList.remove('is-happy', 'is-win');
+        logoHappyTimer = null;
+      }, isWin ? 1900 : 800);
+    }
+
+    function finishGame(won) {
+      // SOLO el modo diario registra estadísticas y ranking; el modo infinito es 100% local a tu bola
+      if (currentMode === 'daily') {
+        stats.played++;
+        if (won) {
+          stats.wins++;
+          stats.streak++;
+          if (stats.streak > stats.maxStreak) stats.maxStreak = stats.streak;
+          const idx = Math.min(MAX_ROWS - 1, state.guesses.length - 1);
+          stats.dist[idx] = (stats.dist[idx] || 0) + 1;
+        } else {
+          stats.streak = 0;
+        }
+        safeStorageSet(STORAGE_KEYS.stats, stats);
+
+        // Registrar SIEMPRE al jugador en el Ranking Diario automáticamente
+        const savedNick = safeStorageGet(STORAGE_KEYS.nickname, '') || 'Anónimo';
+        saveDailyScore(savedNick, true, state);
+      }
+
+      animateEndgameReveal(won);
+    }
+
+    /* =========================================================================
+       10. RENDERIZADO DEL TABLERO Y TECLADO
+       ========================================================================= */
+    function renderBoard(popActive = false, popCol = -1, flipRow = -1) {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+
+      const activeRowIdx = state.guesses.length;
+      const isFinished = state.status !== 'playing';
+
+      for (let r = 0; r < MAX_ROWS; r++) {
+        const rowWrap = document.createElement('div');
+        rowWrap.className = 'flex items-center justify-center gap-1.5 sm:gap-2';
+        rowWrap.id = `row-${r}`;
+
+        // Contenedor de 5 casillas
+        const tilesGroup = document.createElement('div');
+        tilesGroup.className = 'grid grid-cols-5 gap-1.5 sm:gap-2 flex-1 max-w-[280px] sm:max-w-[300px]';
+
+        const isSubmitted = r < activeRowIdx;
+        const isActive = r === activeRowIdx && !isFinished;
+
+        for (let c = 0; c < WORD_LEN; c++) {
+          const tile = document.createElement('div');
+          tile.className = 'tile h-10 sm:h-11 text-lg sm:text-xl';
+          tile.dataset.row = r;
+          tile.dataset.col = c;
+
+          if (isSubmitted) {
+            const letter = state.guesses[r].word[c];
+            const mark = (state.marks[r] && state.marks[r][c]) || 0;
+            tile.textContent = letter;
+            tile.classList.add('submitted', `mark-${mark}`);
+            if (isFinished) {
+              tile.classList.add('locked');
+            }
+            if (r === flipRow) {
+              tile.classList.add('anim-flip');
+              tile.style.animationDelay = `${c * 75}ms`;
+            }
+            if (!isFinished) {
+              tile.addEventListener('click', () => handleSubmittedTileClick(r, c));
+            }
+          } else if (isActive) {
+            const cell = state.activeRow[c];
+            tile.textContent = cell.char;
+            tile.classList.add('active-row');
+            if (cell.char === '-') {
+              tile.classList.add('placeholder-dash');
+            } else if (cell.auto) {
+              tile.classList.add('auto-green');
+            } else if (cell.char) {
+              tile.classList.add('filled');
+            }
+            if (c === state.cursor) {
+              tile.classList.add('active-cursor');
+            }
+            if (popActive && c === popCol) {
+              tile.classList.add('anim-pop');
+            }
+            tile.addEventListener('click', () => {
+              state.cursor = c;
+              renderBoard();
+            });
+          }
+
+          tilesGroup.appendChild(tile);
+        }
+
+        rowWrap.appendChild(tilesGroup);
+
+        // Panel compacto de pistas Wordle 500 a la derecha
+        const clueBox = document.createElement('div');
+        clueBox.className = 'w-[90px] sm:w-[100px] h-10 sm:h-11 rounded-xl flex items-center justify-center gap-1 px-1.5 border transition shrink-0';
+
+        if (isSubmitted) {
+          const { greens, yellows, reds } = state.guesses[r].clues;
+          clueBox.classList.add('bg-slate-900/80', 'border-slate-700/60');
+          if (r === flipRow) clueBox.classList.add('anim-clue');
+          clueBox.innerHTML = `
+            <span title="${greens} verdes" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-display font-bold text-xs sm:text-sm flex items-center justify-center">${greens}</span>
+            <span title="${yellows} amarillas" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-300 font-display font-bold text-xs sm:text-sm flex items-center justify-center">${yellows}</span>
+            <span title="${reds} rojas" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 font-display font-bold text-xs sm:text-sm flex items-center justify-center">${reds}</span>
+          `;
+        } else {
+          clueBox.classList.add('bg-slate-900/25', 'border-slate-800/40');
+          clueBox.innerHTML = `
+            <span class="w-2 h-2 rounded-full bg-slate-800"></span>
+            <span class="w-2 h-2 rounded-full bg-slate-800"></span>
+            <span class="w-2 h-2 rounded-full bg-slate-800"></span>
+          `;
+        }
+
+        rowWrap.appendChild(clueBox);
+
+        // Botón pincelito a la derecha para borrar la deducción SOLO de este intento
+        if (isSubmitted && !isFinished) {
+          const brushBtn = document.createElement('button');
+          brushBtn.type = 'button';
+          brushBtn.title = 'Borrar deducción de este intento';
+          brushBtn.setAttribute('aria-label', `Borrar deducción de la fila ${r + 1}`);
+          brushBtn.className = 'w-8 sm:w-9 h-10 sm:h-11 rounded-xl bg-slate-900/60 hover:bg-slate-800/90 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 flex items-center justify-center transition active:scale-90 shrink-0';
+          brushBtn.innerHTML = `
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 00-2.82 0L8 7l9 9 1.59-1.59a2 2 0 000-2.82L17 10l4.37-4.37a2.12 2.12 0 10-3-3z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
+            </svg>
+          `;
+          brushBtn.addEventListener('click', () => clearRowMarks(r));
+          rowWrap.appendChild(brushBtn);
+        } else {
+          // Espaciador invisible para mantener alineadas todas las filas
+          const spacer = document.createElement('div');
+          spacer.className = 'w-8 sm:w-9 h-10 sm:h-11 shrink-0';
+          rowWrap.appendChild(spacer);
+        }
+
+        boardEl.appendChild(rowWrap);
+      }
+    }
+
+    function shakeActiveRow() {
+      const rowEl = document.getElementById(`row-${state.guesses.length}`);
+      if (!rowEl) return;
+      rowEl.classList.remove('anim-shake');
+      void rowEl.offsetWidth;
+      rowEl.classList.add('anim-shake');
+    }
+
+    const KEYBOARD_ROWS = [
+      ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+      ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ñ'],
+      ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK']
+    ];
+
+    function getManualLetterMarks() {
+      const map = {};
+      for (let r = 0; r < state.guesses.length; r++) {
+        for (let c = 0; c < WORD_LEN; c++) {
+          const ch = state.guesses[r].word[c];
+          const m = (state.marks[r] && state.marks[r][c]) || 0;
+          if (m > (map[ch] || 0)) {
+            map[ch] = m;
+          }
+        }
+      }
+      return map;
+    }
+
+    function getUsedLetters() {
+      const used = new Set();
+      for (let r = 0; r < state.guesses.length; r++) {
+        const word = state.guesses[r].word;
+        for (let c = 0; c < word.length; c++) {
+          used.add(word[c]);
+        }
+      }
+      return used;
+    }
+
+    function renderKeyboard() {
+      const kbEl = document.getElementById('keyboard');
+      kbEl.innerHTML = '';
+      const letterMarks = getManualLetterMarks();
+      const usedLetters = getUsedLetters();
+
+      KEYBOARD_ROWS.forEach((row) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex justify-center gap-1 sm:gap-1.5 w-full';
+
+        row.forEach((key) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          if (key === 'ENTER') {
+            btn.className = 'key-btn flex-[1.5] h-11 sm:h-12 text-[11px] sm:text-xs bg-emerald-600/80 hover:bg-emerald-500/90 border-emerald-400/50 text-white font-bold';
+            btn.textContent = 'ENVIAR';
+            btn.addEventListener('click', handleSubmit);
+          } else if (key === 'BACK') {
+            btn.className = 'key-btn flex-[1.4] h-11 sm:h-12 text-base sm:text-lg';
+            btn.textContent = '⌫';
+            btn.addEventListener('click', handleBackspace);
+          } else {
+            btn.className = 'key-btn relative flex-1 h-11 sm:h-12 text-sm sm:text-base flex items-center justify-center';
+            if (letterMarks[key]) {
+              btn.classList.add(`key-mark-${letterMarks[key]}`);
+            }
+            btn.textContent = key;
+
+            // Puntito verde indicador si la letra ya se ha usado en algún intento
+            if (usedLetters.has(key)) {
+              const dot = document.createElement('span');
+              dot.title = 'Letra ya utilizada';
+              dot.className = 'absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)] pointer-events-none';
+              btn.appendChild(dot);
+            }
+
+            btn.addEventListener('click', () => handleLetterInput(key));
+          }
+
+          rowDiv.appendChild(btn);
+        });
+
+        kbEl.appendChild(rowDiv);
+      });
+    }
+
+    /* =========================================================================
+       11. MODOS DE JUEGO, PERSISTENCIA DIARIA Y CUENTA ATRÁS
+       ========================================================================= */
+    function persistDailyState() {
+      if (currentMode !== 'daily') return;
+      safeStorageSet(STORAGE_KEYS.dailyState, state);
+    }
+
+    function loadDailyGame() {
+      cancelRevealAnimation(true);
+
+      // Si venimos del modo infinito, conservamos su estado exacto sin resetearlo
+      if (currentMode === 'practice') {
+        practiceSession = { targetWord, state };
+      }
+
+      currentMode = 'daily';
+      todayKey = getTodayKey();
+      targetWord = getDailyWord(todayKey);
+
+      const saved = safeStorageGet(STORAGE_KEYS.dailyState, null);
+      if (saved && saved.dateKey === todayKey) {
+        state = saved;
+        // Si la partida diaria ya había terminado, asegurar que muestra los colores reales
+        if (state.status !== 'playing') {
+          state.marks = state.guesses.map((g) => evaluateLetterMarks(g.word, targetWord));
+          state.revealed = true;
+          persistDailyState();
+        }
+      } else {
+        state = {
+          dateKey: todayKey,
+          guesses: [],
+          marks: [],
+          activeRow: Array.from({ length: WORD_LEN }, () => ({ char: '', auto: false })),
+          cursor: 0,
+          status: 'playing',
+          startTime: Date.now(),
+          elapsedSec: 0,
+          scoreSubmitted: false,
+          syncedToCloud: false,
+          revealed: false
+        };
+        persistDailyState();
+      }
+
+      document.getElementById('mode-badge').textContent = 'Diario';
+      document.getElementById('mode-badge').className = 'text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      document.getElementById('mode-toggle-icon').textContent = '♾️';
+      document.getElementById('mode-toggle-label').textContent = 'Práctica';
+      document.getElementById('daily-info').classList.remove('hidden');
+      document.getElementById('daily-info').classList.add('flex');
+      document.getElementById('practice-info').classList.add('hidden');
+      document.getElementById('practice-info').classList.remove('flex');
+      document.getElementById('daily-date-label').textContent = formatDisplayDate(todayKey);
+
+      renderBoard();
+      renderKeyboard();
+      updateSecretBanner(false);
+    }
+
+    function startPracticeGame(forceNew = false) {
+      cancelRevealAnimation(true);
+
+      // Guardar progreso actual del modo diario antes de cambiar a práctica
+      if (currentMode === 'daily') {
+        persistDailyState();
+      }
+
+      const isNewWord = forceNew || !practiceSession;
+
+      if (isNewWord) {
+        const prevWord = practiceSession ? practiceSession.targetWord : '';
+        let nextWord = getRandomPracticeWord();
+        if (SOLUTIONS.length > 1 && nextWord === prevWord) {
+          nextWord = getRandomPracticeWord();
+        }
+        practiceSession = {
+          targetWord: nextWord,
+          state: {
+            dateKey: 'practice',
+            guesses: [],
+            marks: [],
+            activeRow: Array.from({ length: WORD_LEN }, () => ({ char: '', auto: false })),
+            cursor: 0,
+            status: 'playing',
+            startTime: Date.now(),
+            elapsedSec: 0,
+            scoreSubmitted: false,
+            syncedToCloud: false,
+            revealed: false
+          }
+        };
+      }
+
+      currentMode = 'practice';
+      targetWord = practiceSession.targetWord;
+      state = practiceSession.state;
+
+      document.getElementById('mode-badge').textContent = 'Práctica';
+      document.getElementById('mode-badge').className = 'text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-indigo-500/25 text-indigo-300 border border-indigo-400/35';
+      document.getElementById('mode-toggle-icon').textContent = '📅';
+      document.getElementById('mode-toggle-label').textContent = 'Diario';
+      document.getElementById('daily-info').classList.add('hidden');
+      document.getElementById('daily-info').classList.remove('flex');
+      document.getElementById('practice-info').classList.remove('hidden');
+      document.getElementById('practice-info').classList.add('flex');
+
+      renderBoard();
+      renderKeyboard();
+      updateSecretBanner(false);
+      if (isNewWord) {
+        showToast('Nueva palabra de práctica lista', 'info');
+      }
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+      const diff = Math.max(0, tomorrow - now);
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      document.getElementById('countdown-timer').textContent = `${h}:${m}:${s}`;
+    }
+
+    /* =========================================================================
+       12. MODALES, TOASTS Y CONFETI
+       ========================================================================= */
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        error: 'bg-rose-600/95 border-rose-400/60 text-white',
+        success: 'bg-emerald-600/95 border-emerald-400/60 text-white',
+        info: 'bg-slate-800/95 border-slate-600/60 text-slate-100'
+      };
+      toast.className = `px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl backdrop-blur-md transition-all duration-300 opacity-0 -translate-y-2 ${colors[type] || colors.info}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', '-translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function renderMyStats() {
+      document.getElementById('stat-played').textContent = stats.played;
+      const pct = stats.played > 0 ? Math.round((stats.wins / stats.played) * 100) : 0;
+      document.getElementById('stat-winpct').textContent = `${pct}%`;
+      document.getElementById('stat-streak').textContent = stats.streak;
+      document.getElementById('stat-maxstreak').textContent = stats.maxStreak;
+
+      const maxVal = Math.max(1, ...stats.dist);
+      const distEl = document.getElementById('stat-distribution');
+      distEl.innerHTML = stats.dist
+        .map((val, idx) => {
+          const widthPct = Math.max(8, Math.round((val / maxVal) * 100));
+          return `
+            <div class="flex items-center gap-2 text-xs">
+              <span class="w-4 font-mono font-bold text-slate-400">${idx + 1}</span>
+              <div class="flex-1 bg-slate-900/80 rounded-lg h-6 overflow-hidden border border-slate-800">
+                <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-lg flex items-center justify-end pr-2 font-bold text-slate-950 text-[11px] transition-all duration-500" style="width: ${val > 0 ? widthPct : 8}%; opacity: ${val > 0 ? 1 : 0.35};">
+                  ${val}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function openEndgameModal() {
+      const won = state.status === 'won';
+      document.getElementById('endgame-emoji').textContent = won ? '🏆' : '🧩';
+      document.getElementById('endgame-title').textContent = won ? '¡Deducción brillante!' : '¡Casi lo consigues!';
+      document.getElementById('endgame-subtitle').textContent = won
+        ? `Resuelto en ${state.guesses.length} de 8 intentos (${formatTime(state.elapsedSec)})`
+        : currentMode === 'daily'
+          ? 'Se acabaron los 8 intentos. ¡Mañana más!'
+          : 'Se acabaron los 8 intentos. ¡Prueba con otra palabra!';
+      document.getElementById('endgame-word-label').textContent = currentMode === 'daily'
+        ? 'La palabra del día de hoy era:'
+        : 'La palabra secreta era:';
+      document.getElementById('endgame-word').textContent = targetWord;
+
+      // Solo en modo diario se muestra la caja de apodo (su resultado ya quedó registrado automáticamente)
+      const nickBox = document.getElementById('endgame-nickname-box');
+      if (currentMode === 'daily') {
+        nickBox.classList.remove('hidden');
+        document.getElementById('input-nickname').value = safeStorageGet(STORAGE_KEYS.nickname, '');
+      } else {
+        nickBox.classList.add('hidden');
+      }
+
+      const actionBtn = document.getElementById('btn-endgame-action');
+      actionBtn.textContent = currentMode === 'daily' ? 'Ver Ranking Diario' : 'Jugar otra palabra';
+
+      openModal('modal-endgame');
+    }
+
+    // Confeti en Canvas
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#10b981', '#34d399', '#f59e0b', '#fbbf24', '#38bdf8', '#f43f5e'];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: canvas.width * 0.5 + (Math.random() - 0.5) * 180,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -Math.random() * 14 - 4,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12,
+        life: 1
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.36;
+          p.rot += p.vrot;
+          p.life -= 0.011;
+          if (p.life > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+        }
+        if (alive) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* =========================================================================
+       13. EVENTOS Y ARRANQUE
+       ========================================================================= */
+    function updateSoundIcon() {
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+    }
+
+    // Teclado físico
+    document.addEventListener('keydown', (e) => {
+      // No interceptar si está escribiendo en el input del apodo
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key;
+      if (key === 'Enter') {
+        e.preventDefault();
+        handleSubmit();
+      } else if (key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (key === 'ArrowLeft') {
+        state.cursor = Math.max(0, state.cursor - 1);
+        renderBoard();
+      } else if (key === 'ArrowRight') {
+        state.cursor = Math.min(WORD_LEN - 1, state.cursor + 1);
+        renderBoard();
+      } else if (key === '-' || e.code === 'NumpadSubtract') {
+        e.preventDefault();
+        handleLetterInput('-');
+      } else {
+        const upper = cleanWord(key);
+        if (/^[A-ZÑ]$/.test(upper)) {
+          e.preventDefault();
+          handleLetterInput(upper);
+        }
+      }
+    });
+
+    // Botones de cabecera y controles rápidos
+    document.getElementById('btn-mode-toggle').addEventListener('click', () => {
+      if (currentMode === 'daily') {
+        startPracticeGame(false);
+      } else {
+        loadDailyGame();
+      }
+    });
+
+    document.getElementById('btn-new-practice').addEventListener('click', () => startPracticeGame(true));
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      safeStorageSet(STORAGE_KEYS.sound, soundEnabled);
+      updateSoundIcon();
+      if (soundEnabled) SFX.key();
+    });
+
+    document.getElementById('btn-help').addEventListener('click', () => openModal('modal-help'));
+
+    document.getElementById('btn-stats').addEventListener('click', () => {
+      renderMyStats();
+      openModal('modal-stats');
+    });
+
+    // Pestañas del modal de estadísticas
+    document.getElementById('tab-my-stats').addEventListener('click', () => {
+      document.getElementById('panel-my-stats').classList.remove('hidden');
+      document.getElementById('panel-ranking').classList.add('hidden');
+      document.getElementById('tab-my-stats').className = 'py-1.5 text-xs font-bold rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition';
+      document.getElementById('tab-ranking').className = 'py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition';
+    });
+
+    document.getElementById('tab-ranking').addEventListener('click', () => {
+      document.getElementById('panel-ranking').classList.remove('hidden');
+      document.getElementById('panel-my-stats').classList.add('hidden');
+      document.getElementById('tab-ranking').className = 'py-1.5 text-xs font-bold rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition';
+      document.getElementById('tab-my-stats').className = 'py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition';
+    });
+
+    // Botón global para borrar deducciones
+    document.getElementById('btn-reset-marks').addEventListener('click', () => {
+      if (state.status !== 'playing' || state.guesses.length === 0) return;
+      state.marks = state.guesses.map(() => [0, 0, 0, 0, 0]);
+      state.activeRow = state.activeRow.map((c) => (c.auto ? { char: '', auto: false } : c));
+      advanceCursorToNextEmpty();
+      SFX.mark(0);
+      persistDailyState();
+      renderBoard();
+      renderKeyboard();
+      showToast('Marcas de deducción reiniciadas', 'info');
+    });
+
+    // Botones del modal de fin de partida
+    document.getElementById('btn-save-score').addEventListener('click', () => {
+      const nick = document.getElementById('input-nickname').value;
+      saveDailyScore(nick, false);
+    });
+    document.getElementById('input-nickname').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const nick = document.getElementById('input-nickname').value;
+        saveDailyScore(nick, false);
+      }
+    });
+    document.getElementById('btn-endgame-action').addEventListener('click', () => {
+      closeModal('modal-endgame');
+      if (currentMode === 'daily') {
+        renderMyStats();
+        openModal('modal-stats');
+        document.getElementById('tab-ranking').click();
+      } else {
+        startPracticeGame(true);
+      }
+    });
+
+    // Cerrar modales
+    document.querySelectorAll('.modal-close').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.target));
+    });
+    ['modal-help', 'modal-stats', 'modal-endgame'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // Inicialización al cargar
+    window.addEventListener('load', () => {
+      // Precarga silenciosa de indiHappy.png para que el cambio sea instantáneo
+      const preloadHappy = new Image();
+      preloadHappy.src = 'indiHappy.png';
+
+      updateSoundIcon();
+      loadDailyGame();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      loadGitHubDictionary();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
