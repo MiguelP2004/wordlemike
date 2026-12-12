@@ -80,6 +80,32 @@
       border: 1px solid var(--glass-border);
     }
 
+    /* Botón de cambio de modo (Diario <-> Práctica) */
+    .mode-toggle-practice {
+      background: rgba(99, 102, 241, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(129, 140, 248, 0.36);
+      color: #e0e7ff;
+      box-shadow: 0 2px 12px rgba(99, 102, 241, 0.14);
+    }
+    .mode-toggle-practice:hover {
+      background: rgba(99, 102, 241, 0.26);
+      border-color: rgba(165, 180, 252, 0.55);
+    }
+    .mode-toggle-daily {
+      background: rgba(16, 185, 129, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      color: #d1fae5;
+      box-shadow: 0 2px 12px rgba(16, 185, 129, 0.14);
+    }
+    .mode-toggle-daily:hover {
+      background: rgba(16, 185, 129, 0.26);
+      border-color: rgba(110, 231, 183, 0.58);
+    }
+
     /* Casillas del tablero */
     .tile {
       position: relative;
@@ -466,8 +492,8 @@
   </div>
 
   <!-- Cabecera -->
-  <header class="w-full max-w-xl mx-auto px-2.5 sm:px-3 pt-2.5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2 overflow-visible">
-    <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+  <header class="w-full max-w-xl mx-auto px-2.5 sm:px-3 pt-2 sm:pt-2.5 pb-1.5 sm:pb-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-1.5 sm:gap-x-1.5 gap-y-2 overflow-visible">
+    <div class="order-1 flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 sm:flex-initial">
       <div id="brand-logo" class="logo-wrapper relative z-20 w-9 h-9 sm:w-11 sm:h-11 shrink-0 select-none rounded-full overflow-hidden border-2 border-emerald-400/50 bg-slate-900/90 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
         <img id="logo-bola" src="indiBola.png" alt="Wordle Mike" class="logo-img w-full h-full object-cover object-center" onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');" />
         <img id="logo-happy" src="indiHappy.png" alt="Wordle Mike feliz" class="logo-img absolute inset-0 w-full h-full object-cover object-center opacity-0" onerror="this.style.display='none';" />
@@ -476,29 +502,30 @@
         </div>
       </div>
 
-      <!-- En móvil: "Wordle Mike" ocupa su propia fila completa sin cortarse jamás; badge y usuario van limpios debajo -->
-      <div class="min-w-0 grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_auto] items-center gap-x-1.5 gap-y-1">
-        <h1 class="col-span-2 sm:col-span-1 font-display font-bold text-[14px] min-[360px]:text-[15.5px] min-[390px]:text-base sm:text-xl leading-none tracking-tight text-white whitespace-nowrap">
-          Wordle Mike
-        </h1>
-        <span id="mode-badge" class="justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-          Diario
-        </span>
+      <div class="min-w-0 flex flex-col justify-center gap-1">
+        <div class="flex items-center gap-1.5">
+          <h1 class="font-display font-bold text-[14.5px] min-[360px]:text-[15.5px] min-[390px]:text-base sm:text-xl leading-none tracking-tight text-white whitespace-nowrap">
+            Wordle Mike
+          </h1>
+          <span id="mode-badge" class="shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            Diario
+          </span>
+        </div>
         <!-- Nombre de usuario actual en pequeño y bonito -->
-        <div id="user-display-wrap" class="hidden col-span-1 sm:col-span-2 items-center gap-1 text-[10px] sm:text-[11px] leading-none text-slate-400 min-w-0">
+        <div id="user-display-wrap" class="hidden items-center gap-1 text-[10.5px] sm:text-[11px] leading-none text-slate-400 min-w-0">
           <span class="text-slate-400 shrink-0">Usuario:</span>
-          <span id="header-username" class="font-semibold text-emerald-300 truncate"></span>
+          <span id="header-username" class="font-semibold text-emerald-300 truncate max-w-[140px] sm:max-w-[175px]"></span>
         </div>
       </div>
     </div>
 
-    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-      <!-- Alternar Diario / Práctica -->
-      <button id="btn-mode-toggle" title="Cambiar entre Modo Diario y Práctica" class="glass-panel hover:bg-slate-800/80 text-xs font-semibold px-1.5 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-slate-200 flex items-center gap-1.5 transition active:scale-95">
-        <span id="mode-toggle-icon" class="text-sm sm:text-xs leading-none">♾️</span>
-        <span id="mode-toggle-label" class="hidden sm:inline">Práctica</span>
-      </button>
+    <!-- Alternar Diario / Práctica (visible con emoji + texto en móvil y en PC) -->
+    <button id="btn-mode-toggle" title="Cambiar entre Modo Diario y Práctica" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto mode-toggle-practice text-xs font-semibold px-3 py-1.5 sm:py-2 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-[0.98] sm:active:scale-95 shrink-0">
+      <span id="mode-toggle-icon" class="text-sm leading-none">♾️</span>
+      <span id="mode-toggle-label" class="leading-none tracking-wide">Práctica</span>
+    </button>
 
+    <div class="order-2 sm:order-3 flex items-center gap-1 sm:gap-1.5 shrink-0">
       <!-- Botón Cambiar Nombre de Usuario (a la izquierda del volumen) -->
       <button id="btn-change-name" title="Cambiar nombre de usuario" class="glass-panel hover:bg-slate-800/80 p-1.5 sm:p-2 rounded-xl text-slate-300 hover:text-sky-300 transition active:scale-95" aria-label="Cambiar nombre de usuario">
         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2441,7 +2468,10 @@
       }
 
       document.getElementById('mode-badge').textContent = 'Diario';
-      document.getElementById('mode-badge').className = 'justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      document.getElementById('mode-badge').className = 'shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      const toggleBtnDaily = document.getElementById('btn-mode-toggle');
+      toggleBtnDaily.classList.remove('mode-toggle-daily');
+      toggleBtnDaily.classList.add('mode-toggle-practice');
       document.getElementById('mode-toggle-icon').textContent = '♾️';
       document.getElementById('mode-toggle-label').textContent = 'Práctica';
       document.getElementById('daily-info').classList.remove('hidden');
@@ -2494,7 +2524,10 @@
       state = practiceSession.state;
 
       document.getElementById('mode-badge').textContent = 'Práctica';
-      document.getElementById('mode-badge').className = 'justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-indigo-500/25 text-indigo-300 border border-indigo-400/35';
+      document.getElementById('mode-badge').className = 'shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-indigo-500/25 text-indigo-300 border border-indigo-400/35';
+      const toggleBtnPractice = document.getElementById('btn-mode-toggle');
+      toggleBtnPractice.classList.remove('mode-toggle-practice');
+      toggleBtnPractice.classList.add('mode-toggle-daily');
       document.getElementById('mode-toggle-icon').textContent = '📅';
       document.getElementById('mode-toggle-label').textContent = 'Diario';
       document.getElementById('daily-info').classList.add('hidden');
@@ -2646,7 +2679,7 @@
     function openEndgameModal() {
       const won = state.status === 'won';
       document.getElementById('endgame-emoji').textContent = won ? '🏆' : '🧩';
-      document.getElementById('endgame-title').textContent = won ? '¡Enhorabuena!' : '¡Casi lo consigues!';
+      document.getElementById('endgame-title').textContent = won ? '¡Deducción brillante!' : '¡Casi lo consigues!';
       document.getElementById('endgame-subtitle').textContent = won
         ? `Resuelto en ${state.guesses.length} de 8 intentos (${formatTime(state.elapsedSec)})`
         : currentMode === 'daily'
