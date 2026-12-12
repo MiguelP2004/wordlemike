@@ -2646,7 +2646,7 @@
     function openEndgameModal() {
       const won = state.status === 'won';
       document.getElementById('endgame-emoji').textContent = won ? '🏆' : '🧩';
-      document.getElementById('endgame-title').textContent = won ? '¡Deducción brillante!' : '¡Casi lo consigues!';
+      document.getElementById('endgame-title').textContent = won ? '¡Enhorabuena!' : '¡Casi lo consigues!';
       document.getElementById('endgame-subtitle').textContent = won
         ? `Resuelto en ${state.guesses.length} de 8 intentos (${formatTime(state.elapsedSec)})`
         : currentMode === 'daily'
