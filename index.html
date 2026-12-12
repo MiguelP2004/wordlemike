@@ -376,31 +376,93 @@
     </div>
   </div>
 
+  <!-- MODAL: CAMBIAR NOMBRE DE USUARIO -->
+  <div id="modal-change-name" class="fixed inset-0 z-[65] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div id="change-name-card" class="glass-panel relative w-full max-w-sm rounded-2xl p-5 sm:p-6 shadow-2xl border border-slate-700/60 text-center anim-welcome-in">
+      <button class="modal-close absolute top-3.5 right-3.5 text-slate-400 hover:text-white p-1 rounded-lg transition" data-target="modal-change-name" aria-label="Cerrar">✕</button>
+
+      <div class="mx-auto w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/35 text-sky-300 flex items-center justify-center mb-3 shadow-lg shadow-sky-500/10">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+
+      <h2 class="font-display font-bold text-xl text-white">Cambiar nombre de usuario</h2>
+      <p class="text-xs text-slate-400 mt-1">
+        Se actualizará tu perfil y tu apodo en el Ranking Diario.
+      </p>
+
+      <div class="mt-4 space-y-3 text-left">
+        <input
+          id="input-change-name"
+          type="text"
+          maxlength="16"
+          autocomplete="off"
+          placeholder="Nuevo nombre de usuario..."
+          class="w-full bg-slate-950/90 border-2 border-slate-700/80 focus:border-emerald-400 rounded-xl px-4 py-2.5 text-center font-display font-semibold text-base text-white placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition"
+        />
+        <p id="change-name-error" class="hidden text-center text-xs font-medium text-rose-400">
+          Escribe al menos un carácter para guardar.
+        </p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            class="modal-close py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition active:scale-95"
+            data-target="modal-change-name"
+          >
+            Cancelar
+          </button>
+          <button
+            id="btn-confirm-change-name"
+            type="button"
+            class="py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-95"
+          >
+            Guardar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Cabecera -->
   <header class="w-full max-w-xl mx-auto px-3 pt-2.5 pb-2 flex items-center justify-between gap-2 overflow-visible">
-    <div class="flex items-center gap-2.5">
-      <div id="brand-logo" class="logo-wrapper relative z-20 w-11 h-11 shrink-0 select-none rounded-full overflow-hidden border-2 border-emerald-400/50 bg-slate-900/90 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div id="brand-logo" class="logo-wrapper relative z-20 w-10 h-10 sm:w-11 sm:h-11 shrink-0 select-none rounded-full overflow-hidden border-2 border-emerald-400/50 bg-slate-900/90 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
         <img id="logo-bola" src="indiBola.png" alt="Wordle Mike" class="logo-img w-full h-full object-cover object-center" onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');" />
         <img id="logo-happy" src="indiHappy.png" alt="Wordle Mike feliz" class="logo-img absolute inset-0 w-full h-full object-cover object-center opacity-0" onerror="this.style.display='none';" />
         <div id="logo-fallback" class="hidden w-full h-full rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 flex items-center justify-center font-display font-bold text-slate-950 text-lg">
           M
         </div>
       </div>
-      <div>
-        <h1 class="font-display font-bold text-lg sm:text-xl leading-none tracking-tight text-white flex items-center gap-1.5">
-          Wordle Mike
-          <span id="mode-badge" class="text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+      <div class="min-w-0">
+        <h1 class="font-display font-bold text-base sm:text-xl leading-none tracking-tight text-white flex items-center gap-1.5">
+          <span class="truncate">Wordle Mike</span>
+          <span id="mode-badge" class="shrink-0 text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
             Diario
           </span>
         </h1>
+        <!-- Nombre de usuario actual en pequeño y bonito -->
+        <div id="user-display-wrap" class="hidden mt-1 items-center gap-1 text-[11px] leading-none text-slate-400">
+          <span class="text-slate-400">Usuario:</span>
+          <span id="header-username" class="font-semibold text-emerald-300 truncate max-w-[115px] sm:max-w-[175px]"></span>
+        </div>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5">
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
       <!-- Alternar Diario / Práctica -->
-      <button id="btn-mode-toggle" title="Cambiar entre Modo Diario y Práctica" class="glass-panel hover:bg-slate-800/80 text-xs font-semibold px-2.5 py-2 rounded-xl text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+      <button id="btn-mode-toggle" title="Cambiar entre Modo Diario y Práctica" class="glass-panel hover:bg-slate-800/80 text-xs font-semibold px-2 sm:px-2.5 py-2 rounded-xl text-slate-200 flex items-center gap-1.5 transition active:scale-95">
         <span id="mode-toggle-icon">♾️</span>
         <span id="mode-toggle-label" class="hidden sm:inline">Práctica</span>
+      </button>
+
+      <!-- Botón Cambiar Nombre de Usuario (a la izquierda del volumen) -->
+      <button id="btn-change-name" title="Cambiar nombre de usuario" class="glass-panel hover:bg-slate-800/80 p-2 rounded-xl text-slate-300 hover:text-sky-300 transition active:scale-95" aria-label="Cambiar nombre de usuario">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
       </button>
 
       <!-- Botón Sonido -->
@@ -636,17 +698,6 @@
       <div class="my-4 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
         <div id="endgame-word-label" class="text-[11px] uppercase tracking-wider text-slate-400">La palabra secreta era:</div>
         <div id="endgame-word" class="font-display font-bold text-3xl tracking-[0.22em] text-emerald-400 mt-1"></div>
-      </div>
-
-      <!-- Solo en Modo Diario: el resultado se registra siempre automáticamente y aquí puede actualizar su apodo -->
-      <div id="endgame-nickname-box" class="hidden mb-4 p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-left space-y-2">
-        <label for="input-nickname" class="block text-xs font-semibold text-emerald-300">✅ Registrado en el Ranking Diario · Tu apodo:</label>
-        <div class="flex gap-2">
-          <input id="input-nickname" type="text" maxlength="16" placeholder="Tu apodo..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-          <button id="btn-save-score" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition active:scale-95">
-            Actualizar
-          </button>
-        </div>
       </div>
 
       <div class="flex flex-col gap-2">
@@ -1284,8 +1335,6 @@
       const cleanNick = trimmed || 'Anónimo';
       if (trimmed) {
         safeStorageSet(STORAGE_KEYS.nickname, trimmed);
-        // Mantener sincronizado el apodo también en la colección "players"
-        registerPlayerInDB(trimmed, true);
       }
 
       const entry = {
@@ -1313,19 +1362,19 @@
           await setDoc(docRef, { ...entry, uid: firebaseUser.uid });
           targetState.syncedToCloud = true;
           if (!silent) {
-            showToast('¡Apodo actualizado en el Ranking Diario!', 'success');
+            showToast('¡Nombre actualizado en el Ranking Diario!', 'success');
           }
         } catch (err) {
           console.warn('Error guardando en Firestore:', err);
           renderLocalRankingFallback();
           if (!silent) {
-            showToast('Apodo actualizado localmente (sin conexión al servidor)', 'info');
+            showToast('Actualizado localmente (sin conexión al servidor)', 'info');
           }
         }
       } else {
         renderLocalRankingFallback();
         if (!silent) {
-          showToast('¡Apodo actualizado en el Ranking Diario!', 'success');
+          showToast('¡Nombre actualizado en el Ranking Diario!', 'success');
         }
       }
 
@@ -1393,15 +1442,38 @@
     }
 
     /* =========================================================================
-       7.5 PANTALLA DE BIENVENIDA (PRIMERA VEZ)
+       7.5 GESTIÓN DE NOMBRE DE USUARIO (CABECERA, BIENVENIDA Y CAMBIO DE NOMBRE)
        ========================================================================= */
+    function updateHeaderUsername(nickname = null) {
+      const wrap = document.getElementById('user-display-wrap');
+      const nameEl = document.getElementById('header-username');
+      if (!wrap || !nameEl) return;
+
+      const currentName = (nickname !== null ? nickname : (safeStorageGet(STORAGE_KEYS.nickname, '') || '')).trim();
+      if (currentName) {
+        nameEl.textContent = currentName;
+        wrap.classList.remove('hidden');
+        wrap.classList.add('flex');
+      } else {
+        nameEl.textContent = '';
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+      }
+    }
+
     function isWelcomeOpen() {
       const el = document.getElementById('modal-welcome');
       return el && !el.classList.contains('hidden');
     }
 
+    function isChangeNameOpen() {
+      const el = document.getElementById('modal-change-name');
+      return el && !el.classList.contains('hidden');
+    }
+
     function checkFirstTimeWelcome() {
       const savedNick = (safeStorageGet(STORAGE_KEYS.nickname, '') || '').trim();
+      updateHeaderUsername(savedNick);
       if (savedNick) return;
 
       const modal = document.getElementById('modal-welcome');
@@ -1438,8 +1510,9 @@
       btn.disabled = true;
       btn.textContent = 'Registrando...';
 
-      // Guardar localmente y registrar en Firebase Firestore (colección "players")
+      // Guardar localmente, mostrar en cabecera y registrar en Firebase Firestore (colección "players")
       safeStorageSet(STORAGE_KEYS.nickname, name);
+      updateHeaderUsername(name);
       await registerPlayerInDB(name, false);
 
       // Si el usuario aún no ha empezado a jugar hoy, reiniciamos el contador de tiempo al empezar
@@ -1460,6 +1533,62 @@
         btn.textContent = '¡Empezar a jugar!';
         showToast(`¡Bienvenido, ${name}! ¡A deducir!`, 'success');
       }, 280);
+    }
+
+    function openChangeNameModal() {
+      const input = document.getElementById('input-change-name');
+      const errEl = document.getElementById('change-name-error');
+      const currentName = (safeStorageGet(STORAGE_KEYS.nickname, '') || '').trim();
+
+      errEl.classList.add('hidden');
+      input.value = currentName;
+      openModal('modal-change-name');
+      requestAnimationFrame(() => {
+        input.focus();
+        input.select();
+      });
+    }
+
+    async function handleChangeNameSubmit() {
+      const card = document.getElementById('change-name-card');
+      const input = document.getElementById('input-change-name');
+      const errEl = document.getElementById('change-name-error');
+      const btn = document.getElementById('btn-confirm-change-name');
+
+      const newName = (input.value || '').trim().slice(0, 16);
+      if (!newName) {
+        SFX.error();
+        errEl.classList.remove('hidden');
+        card.classList.remove('anim-shake');
+        void card.offsetWidth;
+        card.classList.add('anim-shake');
+        input.focus();
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      safeStorageSet(STORAGE_KEYS.nickname, newName);
+      updateHeaderUsername(newName);
+
+      // Actualizar perfil en "players"
+      await registerPlayerInDB(newName, true);
+
+      // Si ya completó el modo diario de hoy, sincronizar también el nuevo nombre en el Ranking Diario
+      const dailyStateObj = currentMode === 'daily' ? state : safeStorageGet(STORAGE_KEYS.dailyState, null);
+      if (dailyStateObj && dailyStateObj.dateKey === todayKey && dailyStateObj.status !== 'playing') {
+        await saveDailyScore(newName, true, dailyStateObj);
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Guardar';
+      closeModal('modal-change-name');
+
+      SFX.submit();
+      triggerHappyLogo(false);
+      showToast(`Usuario actualizado a "${newName}"`, 'success');
     }
 
     /* =========================================================================
@@ -1558,7 +1687,7 @@
        9. ENTRADA DE TECLADO (ESCRITURA, HUECOS "-", BORRADO, ENVÍO Y REVELACIÓN)
        ========================================================================= */
     function handleLetterInput(letter) {
-      if (state.status !== 'playing' || isWelcomeOpen()) return;
+      if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen()) return;
       const col = state.cursor;
 
       state.activeRow[col] = { char: letter, auto: false };
@@ -1581,7 +1710,7 @@
     }
 
     function handleBackspace() {
-      if (state.status !== 'playing' || isWelcomeOpen()) return;
+      if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen()) return;
       const col = state.cursor;
 
       if (state.activeRow[col].char) {
@@ -1596,7 +1725,7 @@
     }
 
     function handleSubmit() {
-      if (state.status !== 'playing' || isWelcomeOpen()) return;
+      if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen()) return;
 
       const word = state.activeRow.map((c) => c.char).join('');
       if (word.includes('-')) {
@@ -1830,7 +1959,7 @@
         }
         safeStorageSet(STORAGE_KEYS.stats, stats);
 
-        // Registrar SIEMPRE al jugador en el Ranking Diario automáticamente
+        // Registrar SIEMPRE al jugador en el Ranking Diario automáticamente con su nombre actual
         const savedNick = safeStorageGet(STORAGE_KEYS.nickname, '') || 'Anónimo';
         saveDailyScore(savedNick, true, state);
       }
@@ -2092,7 +2221,7 @@
       }
 
       document.getElementById('mode-badge').textContent = 'Diario';
-      document.getElementById('mode-badge').className = 'text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      document.getElementById('mode-badge').className = 'shrink-0 text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
       document.getElementById('mode-toggle-icon').textContent = '♾️';
       document.getElementById('mode-toggle-label').textContent = 'Práctica';
       document.getElementById('daily-info').classList.remove('hidden');
@@ -2145,7 +2274,7 @@
       state = practiceSession.state;
 
       document.getElementById('mode-badge').textContent = 'Práctica';
-      document.getElementById('mode-badge').className = 'text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-indigo-500/25 text-indigo-300 border border-indigo-400/35';
+      document.getElementById('mode-badge').className = 'shrink-0 text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-indigo-500/25 text-indigo-300 border border-indigo-400/35';
       document.getElementById('mode-toggle-icon').textContent = '📅';
       document.getElementById('mode-toggle-label').textContent = 'Diario';
       document.getElementById('daily-info').classList.add('hidden');
@@ -2248,15 +2377,6 @@
         : 'La palabra secreta era:';
       document.getElementById('endgame-word').textContent = targetWord;
 
-      // Solo en modo diario se muestra la caja de apodo (su resultado ya quedó registrado automáticamente)
-      const nickBox = document.getElementById('endgame-nickname-box');
-      if (currentMode === 'daily') {
-        nickBox.classList.remove('hidden');
-        document.getElementById('input-nickname').value = safeStorageGet(STORAGE_KEYS.nickname, '');
-      } else {
-        nickBox.classList.add('hidden');
-      }
-
       const actionBtn = document.getElementById('btn-endgame-action');
       actionBtn.textContent = currentMode === 'daily' ? 'Ver Ranking Diario' : 'Jugar otra palabra';
 
@@ -2322,8 +2442,13 @@
 
     // Teclado físico
     document.addEventListener('keydown', (e) => {
-      // No interceptar si el modal de bienvenida está abierto o si escribe en un input
-      if (isWelcomeOpen()) return;
+      if (e.key === 'Escape' && !isWelcomeOpen()) {
+        ['modal-change-name', 'modal-help', 'modal-stats', 'modal-endgame'].forEach((id) => closeModal(id));
+        return;
+      }
+
+      // No interceptar si el modal de bienvenida o cambio de nombre está abierto o si escribe en un input
+      if (isWelcomeOpen() || isChangeNameOpen()) return;
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -2362,6 +2487,19 @@
     });
     document.getElementById('input-welcome-name').addEventListener('input', () => {
       document.getElementById('welcome-error').classList.add('hidden');
+    });
+
+    // Eventos del botón y modal de cambiar nombre de usuario
+    document.getElementById('btn-change-name').addEventListener('click', openChangeNameModal);
+    document.getElementById('btn-confirm-change-name').addEventListener('click', handleChangeNameSubmit);
+    document.getElementById('input-change-name').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleChangeNameSubmit();
+      }
+    });
+    document.getElementById('input-change-name').addEventListener('input', () => {
+      document.getElementById('change-name-error').classList.add('hidden');
     });
 
     // Botones de cabecera y controles rápidos
@@ -2417,18 +2555,7 @@
       showToast('Marcas de deducción reiniciadas', 'info');
     });
 
-    // Botones del modal de fin de partida
-    document.getElementById('btn-save-score').addEventListener('click', () => {
-      const nick = document.getElementById('input-nickname').value;
-      saveDailyScore(nick, false);
-    });
-    document.getElementById('input-nickname').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        const nick = document.getElementById('input-nickname').value;
-        saveDailyScore(nick, false);
-      }
-    });
+    // Botón principal del modal de fin de partida
     document.getElementById('btn-endgame-action').addEventListener('click', () => {
       closeModal('modal-endgame');
       if (currentMode === 'daily') {
@@ -2444,7 +2571,7 @@
     document.querySelectorAll('.modal-close').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.target));
     });
-    ['modal-help', 'modal-stats', 'modal-endgame'].forEach((id) => {
+    ['modal-change-name', 'modal-help', 'modal-stats', 'modal-endgame'].forEach((id) => {
       document.getElementById(id).addEventListener('click', (e) => {
         if (e.target.id === id) closeModal(id);
       });
