@@ -1635,7 +1635,7 @@
     }
 
     function advanceCursorToNextEmpty() {
-      const firstEmpty = state.activeRow.findIndex((cell) => !cell.char || cell.auto);
+      const firstEmpty = state.activeRow.findIndex((cell) => !cell.char);
       if (firstEmpty !== -1) {
         state.cursor = firstEmpty;
       } else {
@@ -1695,7 +1695,7 @@
 
       let nextPos = -1;
       for (let i = col + 1; i < WORD_LEN; i++) {
-        if (!state.activeRow[i].char || state.activeRow[i].auto) {
+        if (!state.activeRow[i].char) {
           nextPos = i;
           break;
         }
@@ -1712,14 +1712,12 @@
     function handleBackspace() {
       if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen()) return;
       const col = state.cursor;
-      const greens = getColumnGreenLetters();
 
-      if (state.activeRow[col].char && !state.activeRow[col].auto) {
-        state.activeRow[col] = greens[col] ? { char: greens[col], auto: true } : { char: '', auto: false };
+      if (state.activeRow[col].char) {
+        state.activeRow[col] = { char: '', auto: false };
       } else if (col > 0) {
         state.cursor = col - 1;
-        const prevCol = state.cursor;
-        state.activeRow[prevCol] = greens[prevCol] ? { char: greens[prevCol], auto: true } : { char: '', auto: false };
+        state.activeRow[state.cursor] = { char: '', auto: false };
       }
 
       SFX.backspace();
@@ -1737,8 +1735,7 @@
         return;
       }
 
-      const hasUntypedAuto = state.activeRow.some((c) => c.auto);
-      if (hasUntypedAuto || word.length < WORD_LEN || !/^[A-ZÑ]{5}$/.test(word)) {
+      if (word.length < WORD_LEN || !/^[A-ZÑ]{5}$/.test(word)) {
         SFX.error();
         shakeActiveRow();
         showToast('Faltan letras para completar la palabra', 'error');
