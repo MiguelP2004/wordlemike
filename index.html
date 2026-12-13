@@ -290,6 +290,70 @@
       animation: nameFlash 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Podio del Ranking (Oro amarillo, Plata metálica y Bronce marrón claro con destello blanco fluido) */
+    .rank-podium {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .rank-podium > * {
+      position: relative;
+      z-index: 1;
+    }
+    .rank-podium::after {
+      content: '';
+      position: absolute;
+      top: -25%;
+      bottom: -25%;
+      left: -52%;
+      width: 40%;
+      opacity: 0;
+      transform: translateX(0%) skewX(-24deg);
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.10) 24%,
+        rgba(255, 255, 255, 0.48) 50%,
+        rgba(255, 255, 255, 0.10) 76%,
+        transparent 100%
+      );
+      filter: blur(1px);
+      pointer-events: none;
+      z-index: 2;
+      will-change: transform, opacity;
+      animation: podiumShine 4.5s linear infinite both;
+    }
+    @keyframes podiumShine {
+      0% { transform: translateX(0%) skewX(-24deg); opacity: 0; }
+      4% { opacity: 1; }
+      24% { opacity: 1; }
+      28%, 100% { transform: translateX(420%) skewX(-24deg); opacity: 0; }
+    }
+
+    .rank-gold {
+      background-color: rgba(255, 215, 0, 0.38);
+      box-shadow: inset 3px 0 0 #fff000;
+    }
+    .rank-gold::after {
+      animation-delay: 0.15s;
+    }
+
+    .rank-silver {
+      background-color: rgba(220, 230, 245, 0.38);
+      box-shadow: inset 3px 0 0 #ffffff;
+    }
+    .rank-silver::after {
+      animation-delay: 0.55s;
+    }
+
+    .rank-bronze {
+      background-color: rgba(184, 115, 51, 0.38);
+      box-shadow: inset 3px 0 0 #e6a15a;
+    }
+    .rank-bronze::after {
+      animation-delay: 0.95s;
+    }
+
     /* Logo animado en círculo (indiBola <-> indiHappy) */
     .logo-wrapper {
       transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
@@ -662,22 +726,22 @@
 
       <!-- Contenido: Mis Estadísticas -->
       <div id="panel-my-stats" class="mt-4 space-y-4">
-        <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
-            <div id="stat-played" class="font-display font-bold text-2xl text-white">0</div>
-            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Jugadas</div>
+        <div class="grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
+          <div class="px-1 py-2.5 sm:p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col items-center justify-center min-w-0">
+            <div id="stat-played" class="font-display font-bold text-xl sm:text-2xl leading-tight tabular-nums text-white">0</div>
+            <div class="text-[9.5px] sm:text-[10px] text-slate-400 uppercase tracking-wide mt-0.5">Jugadas</div>
           </div>
-          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
-            <div id="stat-winpct" class="font-display font-bold text-2xl text-emerald-400">0%</div>
-            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Victorias</div>
+          <div class="px-1 py-2.5 sm:p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col items-center justify-center min-w-0">
+            <div id="stat-winpct" class="font-display font-bold text-xl sm:text-2xl leading-tight tabular-nums text-emerald-400">0%</div>
+            <div class="text-[9.5px] sm:text-[10px] text-slate-400 uppercase tracking-wide mt-0.5">Victorias</div>
           </div>
-          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
-            <div id="stat-streak" class="font-display font-bold text-2xl text-amber-400">0</div>
-            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Racha</div>
+          <div class="px-1 py-2.5 sm:p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col items-center justify-center min-w-0">
+            <div id="stat-streak" class="font-display font-bold text-xl sm:text-2xl leading-tight tabular-nums text-amber-400">0</div>
+            <div class="text-[9.5px] sm:text-[10px] text-slate-400 uppercase tracking-wide mt-0.5">Racha</div>
           </div>
-          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
-            <div id="stat-maxstreak" class="font-display font-bold text-2xl text-indigo-400">0</div>
-            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Mejor</div>
+          <div class="px-1 py-2.5 sm:p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col items-center justify-center min-w-0">
+            <div id="stat-maxstreak" class="font-display font-bold text-xl sm:text-2xl leading-tight tabular-nums text-indigo-400">0</div>
+            <div class="text-[9.5px] sm:text-[10px] text-slate-400 uppercase tracking-wide mt-0.5">Mejor</div>
           </div>
         </div>
 
@@ -975,7 +1039,7 @@
       CEPSA SHELL YOIGO SIMYO ARGON XENON RADON HELIO FLUOR CLORO
       BROMO CROMO OSMIO CERIO TORIO CURIO GALIO TALIO ITRIO ERBIO
       TULIO BARIO CESIO LITIO SODIO KILOS GOLES PENAL JEFES IDOLO
-      IDOLS
+      IDOLS BIOMA
     `;
 
     // Diccionario de validación en memoria (soluciones + plurales + nombres propios/extras + GitHub/jsDelivr)
@@ -1049,6 +1113,33 @@
         [340, 290, 230].forEach((f, idx) => {
           playTone(f, 0.22, 'sine', 0.07, idx * 0.12);
         });
+      },
+      guide: () => {
+        playTone(587.33, 0.11, 'sine', 0.06, 0);
+        playTone(880.0, 0.16, 'triangle', 0.055, 0.065);
+      },
+      profile: () => {
+        playTone(440.0, 0.08, 'triangle', 0.06, 0);
+        playTone(587.33, 0.12, 'sine', 0.065, 0.055);
+      },
+      mode: (toPractice = false) => {
+        if (toPractice) {
+          playTone(493.88, 0.08, 'triangle', 0.06, 0);
+          playTone(659.25, 0.09, 'triangle', 0.06, 0.055);
+          playTone(783.99, 0.14, 'sine', 0.065, 0.11);
+        } else {
+          playTone(659.25, 0.08, 'triangle', 0.06, 0);
+          playTone(523.25, 0.13, 'sine', 0.065, 0.06);
+        }
+      },
+      ranking: () => {
+        playTone(523.25, 0.08, 'triangle', 0.06, 0);
+        playTone(659.25, 0.09, 'triangle', 0.065, 0.055);
+        playTone(783.99, 0.14, 'sine', 0.07, 0.11);
+      },
+      tab: (isRanking = false) => {
+        playTone(isRanking ? 620 : 500, 0.07, 'sine', 0.05, 0);
+        playTone(isRanking ? 760 : 580, 0.08, 'triangle', 0.045, 0.045);
       }
     };
 
@@ -1626,12 +1717,40 @@
           const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
           const timeStr = formatTime(item.elapsedSec || 0);
           const safeName = escapeHtml(item.nickname || 'Anónimo');
+          const podiumClass = idx === 0
+            ? 'rank-podium rank-gold'
+            : idx === 1
+              ? 'rank-podium rank-silver'
+              : idx === 2
+                ? 'rank-podium rank-bronze'
+                : '';
+          const nameColor = idx === 0
+            ? 'text-yellow-100'
+            : idx === 1
+              ? 'text-white'
+              : idx === 2
+                ? 'text-[#f6e3cc]'
+                : 'text-slate-100';
+          const attemptsColor = idx === 0
+            ? 'text-yellow-300'
+            : idx === 1
+              ? 'text-slate-100'
+              : idx === 2
+                ? 'text-[#eab987]'
+                : 'text-emerald-400';
+          const timeColor = idx === 0
+            ? 'text-yellow-200/90'
+            : idx === 1
+              ? 'text-slate-200/90'
+              : idx === 2
+                ? 'text-[#e8ccb0]/90'
+                : 'text-slate-400';
           return `
-            <div class="grid grid-cols-[38px_minmax(0,1fr)_64px_56px] sm:grid-cols-[48px_minmax(0,1fr)_76px_70px] items-center px-2 sm:px-3 py-2.5 ${idx < 3 ? 'bg-emerald-500/5' : ''}">
+            <div class="grid grid-cols-[38px_minmax(0,1fr)_64px_56px] sm:grid-cols-[48px_minmax(0,1fr)_76px_70px] items-center px-2 sm:px-3 py-2.5 ${podiumClass}">
               <span class="text-center font-bold ${idx < 3 ? 'text-base' : 'text-slate-400'}">${medal}</span>
-              <span class="pl-3 sm:pl-5 pr-2 text-[15px] sm:text-base font-semibold text-slate-100 truncate">${safeName}</span>
-              <span class="text-center font-mono font-bold text-emerald-400">${item.attempts}/8</span>
-              <span class="text-center font-mono text-slate-400">${timeStr}</span>
+              <span class="pl-3 sm:pl-5 pr-2 text-[15px] sm:text-base font-semibold ${nameColor} truncate">${safeName}</span>
+              <span class="text-center font-mono font-bold ${attemptsColor}">${item.attempts}/8</span>
+              <span class="text-center font-mono ${timeColor}">${timeStr}</span>
             </div>
           `;
         })
@@ -2752,7 +2871,10 @@
     });
 
     // Eventos del botón y modal de cambiar nombre de usuario
-    document.getElementById('btn-change-name').addEventListener('click', openChangeNameModal);
+    document.getElementById('btn-change-name').addEventListener('click', () => {
+      SFX.profile();
+      openChangeNameModal();
+    });
     document.getElementById('btn-confirm-change-name').addEventListener('click', handleChangeNameSubmit);
     document.getElementById('input-change-name').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -2767,28 +2889,41 @@
     // Botones de cabecera y controles rápidos
     document.getElementById('btn-mode-toggle').addEventListener('click', () => {
       if (currentMode === 'daily') {
+        SFX.mode(true);
         startPracticeGame(false);
       } else {
+        SFX.mode(false);
         loadDailyGame();
       }
       animateBoardSwitch();
     });
 
     document.getElementById('btn-new-practice').addEventListener('click', () => {
+      SFX.mode(true);
       startPracticeGame(true);
       animateBoardSwitch();
     });
 
-    document.getElementById('btn-help').addEventListener('click', () => openModal('modal-help'));
+    document.getElementById('btn-help').addEventListener('click', () => {
+      SFX.guide();
+      openModal('modal-help');
+    });
 
     document.getElementById('btn-stats').addEventListener('click', () => {
+      SFX.ranking();
       renderMyStats();
       openModal('modal-stats');
     });
 
     // Pestañas del modal de estadísticas (transición deslizante + desvanecido)
-    document.getElementById('tab-my-stats').addEventListener('click', () => switchStatsTab('stats', true));
-    document.getElementById('tab-ranking').addEventListener('click', () => switchStatsTab('ranking', true));
+    document.getElementById('tab-my-stats').addEventListener('click', () => {
+      SFX.tab(false);
+      switchStatsTab('stats', true);
+    });
+    document.getElementById('tab-ranking').addEventListener('click', () => {
+      SFX.tab(true);
+      switchStatsTab('ranking', true);
+    });
 
     // Botón global para borrar deducciones
     document.getElementById('btn-reset-marks').addEventListener('click', () => {
