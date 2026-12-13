@@ -493,27 +493,17 @@
     </div>
 
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-      <!-- Alternar Diario / Práctica -->
-      <button id="btn-mode-toggle" title="Cambiar entre Modo Diario y Práctica" class="glass-panel hover:bg-slate-800/80 text-xs font-semibold px-1.5 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-slate-200 flex items-center gap-1.5 transition active:scale-95">
-        <span id="mode-toggle-icon" class="text-sm sm:text-xs leading-none">♾️</span>
-        <span id="mode-toggle-label" class="hidden sm:inline">Práctica</span>
+      <!-- Alternar Diario / Práctica (emoji + texto visibles en móvil y PC sin aumentar la altura) -->
+      <button id="btn-mode-toggle" title="Cambiar entre Modo Diario y Práctica" class="glass-panel hover:bg-slate-800/80 text-[11px] sm:text-xs font-semibold h-[30px] sm:h-auto px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-slate-200 flex items-center gap-1 sm:gap-1.5 whitespace-nowrap leading-none transition active:scale-95">
+        <span id="mode-toggle-icon" class="text-xs sm:text-xs leading-none">♾️</span>
+        <span id="mode-toggle-label" class="leading-none">Práctica</span>
       </button>
 
-      <!-- Botón Cambiar Nombre de Usuario (a la izquierda del volumen) -->
+      <!-- Botón Cambiar Nombre de Usuario -->
       <button id="btn-change-name" title="Cambiar nombre de usuario" class="glass-panel hover:bg-slate-800/80 p-1.5 sm:p-2 rounded-xl text-slate-300 hover:text-sky-300 transition active:scale-95" aria-label="Cambiar nombre de usuario">
         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
           <circle cx="12" cy="7" r="4"/>
-        </svg>
-      </button>
-
-      <!-- Botón Sonido -->
-      <button id="btn-sound" title="Activar / silenciar sonido" class="glass-panel hover:bg-slate-800/80 p-1.5 sm:p-2 rounded-xl text-slate-300 hover:text-white transition active:scale-95" aria-label="Sonido">
-        <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-        </svg>
-        <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
         </svg>
       </button>
 
@@ -1002,7 +992,7 @@
     /* =========================================================================
        2. SONIDOS SINTETIZADOS (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
        ========================================================================= */
-    let soundEnabled = true;
+    const soundEnabled = true;
     let audioCtx = null;
 
     function getAudioCtx() {
@@ -1165,7 +1155,6 @@
       nickname: 'wordlemike_nickname_v1',
       playerSynced: 'wordlemike_player_synced_v1',
       clientId: 'wordlemike_client_id_v1',
-      sound: 'wordlemike_sound_v1',
       localRank: 'wordlemike_local_rank_v1'
     };
 
@@ -1224,8 +1213,6 @@
       dist: [0, 0, 0, 0, 0, 0, 0, 0]
     });
 
-    const savedSound = safeStorageGet(STORAGE_KEYS.sound, true);
-    soundEnabled = savedSound !== false;
 
     /* =========================================================================
        6. DESCARGA ASÍNCRONA DEL DICCIONARIO COMPLETO (CON PLURALES Y FLEXIONES)
@@ -2715,11 +2702,6 @@
     /* =========================================================================
        13. EVENTOS Y ARRANQUE
        ========================================================================= */
-    function updateSoundIcon() {
-      document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
-      document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
-    }
-
     // Teclado físico
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !isWelcomeOpen()) {
@@ -2797,13 +2779,6 @@
       animateBoardSwitch();
     });
 
-    document.getElementById('btn-sound').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      safeStorageSet(STORAGE_KEYS.sound, soundEnabled);
-      updateSoundIcon();
-      if (soundEnabled) SFX.key();
-    });
-
     document.getElementById('btn-help').addEventListener('click', () => openModal('modal-help'));
 
     document.getElementById('btn-stats').addEventListener('click', () => {
@@ -2859,7 +2834,6 @@
       const preloadHappy = new Image();
       preloadHappy.src = 'indiHappy.png';
 
-      updateSoundIcon();
       loadDailyGame();
       updateCountdown();
       setInterval(updateCountdown, 1000);
