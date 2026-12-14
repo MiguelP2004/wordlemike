@@ -354,6 +354,15 @@
       animation-delay: 0.95s;
     }
 
+    /* Halo pulsante sutil para la pantalla de inicio de partida diaria */
+    @keyframes readyPulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.38), 0 10px 28px rgba(16, 185, 129, 0.25); }
+      50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0), 0 10px 32px rgba(16, 185, 129, 0.35); }
+    }
+    .ready-logo-glow {
+      animation: readyPulseRing 2.6s ease-in-out infinite;
+    }
+
     /* Logo animado en círculo (indiBola <-> indiHappy) */
     .logo-wrapper {
       transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
@@ -476,6 +485,71 @@
         >
           ¡Empezar a jugar!
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ¿LISTO PARA LA PARTIDA DIARIA? (ARRANCA EL CRONÓMETRO DEL RANKING) -->
+  <div id="modal-daily-ready" class="modal-backdrop fixed inset-0 z-[68] hidden items-center justify-center bg-slate-950/82 backdrop-blur-md p-4">
+    <div id="daily-ready-card" class="modal-card glass-panel w-full max-w-sm rounded-3xl p-6 sm:p-7 shadow-2xl shadow-emerald-500/15 border border-emerald-500/35 text-center">
+      <!-- Logo circular con halo pulsante -->
+      <div class="ready-logo-glow mx-auto w-20 h-20 rounded-full overflow-hidden border-2 border-emerald-400/75 bg-slate-900/95 flex items-center justify-center mb-4">
+        <img src="indiBola.png" alt="Wordle Mike" class="w-full h-full object-cover object-center" onerror="this.style.display='none'; document.getElementById('daily-ready-logo-fallback').classList.remove('hidden');" />
+        <div id="daily-ready-logo-fallback" class="hidden w-full h-full rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 flex items-center justify-center font-display font-bold text-slate-950 text-3xl">
+          M
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-3">
+        <span>📅</span>
+        <span>Reto Diario</span>
+        <span class="text-emerald-500/70">·</span>
+        <span id="daily-ready-date"></span>
+      </span>
+
+      <h2 class="font-display font-bold text-xl sm:text-2xl text-white leading-snug">
+        ¿Listo para jugar la partida diaria?
+      </h2>
+      <p id="daily-ready-subtitle" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+        El cronómetro del Ranking Diario empezará en cuanto pulses empezar.
+      </p>
+
+      <!-- Indicador visual del cronómetro en espera -->
+      <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-900/85 border border-slate-700/70 text-xs text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Tiempo: <strong class="font-mono text-emerald-300">0:00</strong></span>
+        <span class="text-slate-600">•</span>
+        <span class="text-slate-400">8 intentos</span>
+      </div>
+
+      <div class="mt-5 space-y-2.5">
+        <button
+          id="btn-daily-ready-start"
+          type="button"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold text-base shadow-lg shadow-emerald-500/25 transition active:scale-[0.98] flex items-center justify-center gap-2"
+        >
+          <span>🚀</span>
+          <span>¡Empezar partida!</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <button
+            id="btn-daily-ready-practice"
+            type="button"
+            class="py-2 rounded-xl bg-slate-900/75 hover:bg-slate-800/90 border border-slate-700/70 text-xs font-semibold text-indigo-300 hover:text-indigo-200 transition active:scale-95 flex items-center justify-center gap-1.5"
+          >
+            <span>♾️</span>
+            <span>Práctica antes</span>
+          </button>
+          <button
+            id="btn-daily-ready-help"
+            type="button"
+            class="py-2 rounded-xl bg-slate-900/75 hover:bg-slate-800/90 border border-slate-700/70 text-xs font-semibold text-slate-300 hover:text-amber-300 transition active:scale-95 flex items-center justify-center gap-1.5"
+          >
+            <span>❓</span>
+            <span>Cómo jugar</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -622,7 +696,7 @@
     </div>
 
     <!-- Botón centrado para borrar todas las deducciones -->
-    <div class="w-full max-w-[465px] flex items-center justify-center my-2">
+    <div id="reset-marks-wrap" class="w-full max-w-[465px] flex items-center justify-center my-2">
       <button id="btn-reset-marks" class="glass-panel hover:bg-slate-800/90 hover:border-rose-500/40 text-xs sm:text-sm font-semibold text-slate-200 hover:text-rose-300 px-5 py-2.5 rounded-xl shadow-md transition active:scale-95 flex items-center justify-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 00-2.82 0L8 7l9 9 1.59-1.59a2 2 0 000-2.82L17 10l4.37-4.37a2.12 2.12 0 10-3-3z"/>
@@ -1140,6 +1214,11 @@
       tab: (isRanking = false) => {
         playTone(isRanking ? 620 : 500, 0.07, 'sine', 0.05, 0);
         playTone(isRanking ? 760 : 580, 0.08, 'triangle', 0.045, 0.045);
+      },
+      dailyStart: () => {
+        playTone(523.25, 0.09, 'triangle', 0.075, 0);
+        playTone(659.25, 0.1, 'triangle', 0.075, 0.065);
+        playTone(1046.5, 0.2, 'sine', 0.085, 0.13);
       }
     };
 
@@ -1286,7 +1365,8 @@
       activeRow: Array.from({ length: WORD_LEN }, () => ({ char: '', auto: false })),
       cursor: 0,
       status: 'playing', // 'playing' | 'won' | 'lost'
-      startTime: Date.now(),
+      dailyStarted: false,
+      startTime: null,
       elapsedSec: 0,
       scoreSubmitted: false,
       syncedToCloud: false,
@@ -1524,7 +1604,10 @@
               safeStorageSet(STORAGE_KEYS.nickname, remoteNick);
               safeStorageSet(STORAGE_KEYS.playerSynced, true);
               updateHeaderUsername(remoteNick, changedOffline);
-              if (isWelcomeOpen()) closeModal('modal-welcome');
+              if (isWelcomeOpen()) {
+                closeModal('modal-welcome');
+                setTimeout(() => maybeShowDailyReadyPrompt(), 320);
+              }
               if (changedOffline) {
                 const dailyStateObj = currentMode === 'daily' ? state : safeStorageGet(STORAGE_KEYS.dailyState, null);
                 if (dailyStateObj && dailyStateObj.dateKey === todayKey && dailyStateObj.status !== 'playing') {
@@ -1606,6 +1689,7 @@
 
           if (isWelcomeOpen()) {
             closeModal('modal-welcome');
+            setTimeout(() => maybeShowDailyReadyPrompt(), 320);
           }
 
           if (hasChanged) {
@@ -1797,15 +1881,71 @@
       return !!(el && !el.classList.contains('hidden') && !modalCloseTimers['modal-welcome']);
     }
 
+    let returnToDailyReady = false;
+
     function isChangeNameOpen() {
       const el = document.getElementById('modal-change-name');
       return !!(el && !el.classList.contains('hidden') && !modalCloseTimers['modal-change-name']);
     }
 
+    function isDailyReadyOpen() {
+      const el = document.getElementById('modal-daily-ready');
+      return !!(el && !el.classList.contains('hidden') && !modalCloseTimers['modal-daily-ready']);
+    }
+
+    function isModalCurrentlyOpen(id) {
+      const el = document.getElementById(id);
+      return !!(el && !el.classList.contains('hidden') && !modalCloseTimers[id]);
+    }
+
+    function openDailyReadyModal() {
+      const dateEl = document.getElementById('daily-ready-date');
+      const subtitleEl = document.getElementById('daily-ready-subtitle');
+      const savedNick = (safeStorageGet(STORAGE_KEYS.nickname, '') || '').trim();
+
+      if (dateEl) {
+        dateEl.textContent = formatDisplayDate(todayKey);
+      }
+      if (subtitleEl) {
+        subtitleEl.textContent = savedNick
+          ? `¡Vamos, ${savedNick}! El cronómetro del ranking empezará en cuanto pulses el botón.`
+          : 'El cronómetro del Ranking Diario empezará en cuanto pulses el botón.';
+      }
+
+      openModal('modal-daily-ready');
+    }
+
+    function maybeShowDailyReadyPrompt() {
+      if (currentMode !== 'daily') return;
+      if (state.status !== 'playing' || state.dailyStarted || state.guesses.length > 0) return;
+      if (isWelcomeOpen() || isDailyReadyOpen()) return;
+      openDailyReadyModal();
+    }
+
+    function handleStartDailyGame() {
+      if (currentMode !== 'daily') {
+        closeModal('modal-daily-ready');
+        return;
+      }
+
+      returnToDailyReady = false;
+      state.dailyStarted = true;
+      state.startTime = Date.now();
+      persistDailyState();
+
+      SFX.dailyStart();
+      triggerHappyLogo(false);
+      closeModal('modal-daily-ready');
+      showToast('⏱️ ¡Cronómetro en marcha! ¡Mucha suerte!', 'success');
+    }
+
     function checkFirstTimeWelcome() {
       const savedNick = (safeStorageGet(STORAGE_KEYS.nickname, '') || '').trim();
       updateHeaderUsername(savedNick);
-      if (savedNick) return;
+      if (savedNick) {
+        maybeShowDailyReadyPrompt();
+        return;
+      }
 
       const input = document.getElementById('input-welcome-name');
       openModal('modal-welcome');
@@ -1840,22 +1980,20 @@
       updateHeaderUsername(name, true);
       await registerPlayerInDB(name, false);
 
-      // Si el usuario aún no ha empezado a jugar hoy, reiniciamos el contador de tiempo al empezar
-      if (state.status === 'playing' && state.guesses.length === 0) {
-        state.startTime = Date.now();
-        persistDailyState();
-      }
-
       SFX.submit();
       triggerHappyLogo(false);
 
-      // Cierre desvanecido suave del overlay oscuro
+      // Cierre desvanecido suave del overlay de registro; después preguntamos si está listo para la partida diaria
       closeModal('modal-welcome');
       setTimeout(() => {
         btn.disabled = false;
         btn.textContent = '¡Empezar a jugar!';
-        showToast(`¡Bienvenido, ${name}! ¡A deducir!`, 'success');
-      }, 280);
+        if (currentMode === 'daily' && state.status === 'playing' && !state.dailyStarted) {
+          maybeShowDailyReadyPrompt();
+        } else {
+          showToast(`¡Bienvenido, ${name}! ¡A deducir!`, 'success');
+        }
+      }, 320);
     }
 
     function openChangeNameModal() {
@@ -2010,7 +2148,7 @@
        9. ENTRADA DE TECLADO (ESCRITURA, HUECOS "-", BORRADO, ENVÍO Y REVELACIÓN)
        ========================================================================= */
     function handleLetterInput(letter) {
-      if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen()) return;
+      if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen() || isDailyReadyOpen()) return;
       const col = state.cursor;
 
       state.activeRow[col] = { char: letter, auto: false };
@@ -2033,7 +2171,7 @@
     }
 
     function handleBackspace() {
-      if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen()) return;
+      if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen() || isDailyReadyOpen()) return;
       const col = state.cursor;
       const greens = getColumnGreenLetters();
 
@@ -2050,7 +2188,7 @@
     }
 
     function handleSubmit() {
-      if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen()) return;
+      if (state.status !== 'playing' || isWelcomeOpen() || isChangeNameOpen() || isDailyReadyOpen()) return;
 
       const word = state.activeRow.map((c) => c.char).join('');
       if (word.includes('-')) {
@@ -2079,6 +2217,10 @@
       const clues = evaluateWordle500(word, targetWord);
       const submittedRowIdx = state.guesses.length;
 
+      if (currentMode === 'daily' && !state.dailyStarted) {
+        state.dailyStarted = true;
+        if (!state.startTime) state.startTime = Date.now();
+      }
       state.guesses.push({ word, clues });
       // Si el intento tiene 5 rojas, marcamos automáticamente toda la palabra en rojo (editable/borrable)
       state.marks.push(clues.reds === 5 ? [1, 1, 1, 1, 1] : [0, 0, 0, 0, 0]);
@@ -2089,7 +2231,7 @@
       if (word === targetWord) {
         state.status = 'won';
         state.revealed = false;
-        state.elapsedSec = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
+        state.elapsedSec = Math.max(1, Math.round((Date.now() - (state.startTime || Date.now())) / 1000));
         triggerHappyLogo(true);
         persistDailyState();
         renderBoard(false, -1, submittedRowIdx);
@@ -2099,7 +2241,7 @@
       } else if (state.guesses.length >= MAX_ROWS) {
         state.status = 'lost';
         state.revealed = false;
-        state.elapsedSec = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
+        state.elapsedSec = Math.max(1, Math.round((Date.now() - (state.startTime || Date.now())) / 1000));
         persistDailyState();
         renderBoard(false, -1, submittedRowIdx);
         renderKeyboard();
@@ -2140,6 +2282,15 @@
         banner.classList.add('hidden');
         banner.classList.remove('flex', 'anim-banner-in');
       }
+    }
+
+    // Oculta por completo el botón "Borrar deducciones" al terminar el Modo Diario (ganando o perdiendo) hasta el día siguiente
+    function updateResetMarksVisibility() {
+      const wrap = document.getElementById('reset-marks-wrap');
+      if (!wrap) return;
+      const shouldHide = currentMode === 'daily' && state.status !== 'playing';
+      wrap.classList.toggle('hidden', shouldHide);
+      wrap.classList.toggle('flex', !shouldHide);
     }
 
     // Cancela animaciones pendientes si el usuario cambia de modo a mitad de la revelación
@@ -2230,6 +2381,7 @@
         renderBoard();
         renderKeyboard();
         updateSecretBanner(true);
+        updateResetMarksVisibility();
 
         if (won) {
           SFX.win();
@@ -2290,6 +2442,7 @@
         saveDailyScore(savedNick, true, state);
       }
 
+      updateResetMarksVisibility();
       animateEndgameReveal(won);
     }
 
@@ -2508,7 +2661,7 @@
       safeStorageSet(STORAGE_KEYS.dailyState, state);
     }
 
-    function loadDailyGame() {
+    function loadDailyGame(showReadyPrompt = true) {
       cancelRevealAnimation(true);
 
       // Si venimos del modo infinito, conservamos su estado exacto sin resetearlo
@@ -2523,12 +2676,20 @@
       const saved = safeStorageGet(STORAGE_KEYS.dailyState, null);
       if (saved && saved.dateKey === todayKey) {
         state = saved;
+        // Compatibilidad: si ya hizo algún intento o terminó hoy, se considera ya iniciada
+        if (state.status !== 'playing' || (state.guesses && state.guesses.length > 0)) {
+          state.dailyStarted = true;
+          if (!state.startTime) state.startTime = Date.now();
+        } else if (typeof state.dailyStarted !== 'boolean') {
+          state.dailyStarted = false;
+          state.startTime = null;
+        }
         // Si la partida diaria ya había terminado, asegurar que muestra los colores reales
         if (state.status !== 'playing') {
           state.marks = state.guesses.map((g) => evaluateLetterMarks(g.word, targetWord));
           state.revealed = true;
-          persistDailyState();
         }
+        persistDailyState();
       } else {
         state = {
           dateKey: todayKey,
@@ -2537,7 +2698,8 @@
           activeRow: Array.from({ length: WORD_LEN }, () => ({ char: '', auto: false })),
           cursor: 0,
           status: 'playing',
-          startTime: Date.now(),
+          dailyStarted: false,
+          startTime: null,
           elapsedSec: 0,
           scoreSubmitted: false,
           syncedToCloud: false,
@@ -2559,10 +2721,17 @@
       renderBoard();
       renderKeyboard();
       updateSecretBanner(false);
+      updateResetMarksVisibility();
+
+      if (showReadyPrompt) {
+        maybeShowDailyReadyPrompt();
+      }
     }
 
     function startPracticeGame(forceNew = false) {
       cancelRevealAnimation(true);
+      returnToDailyReady = false;
+      closeModal('modal-daily-ready');
 
       // Guardar progreso actual del modo diario antes de cambiar a práctica
       if (currentMode === 'daily') {
@@ -2611,6 +2780,7 @@
       renderBoard();
       renderKeyboard();
       updateSecretBanner(false);
+      updateResetMarksVisibility();
       if (isNewWord) {
         showToast('Nueva palabra de práctica lista', 'info');
       }
@@ -2618,6 +2788,17 @@
 
     function updateCountdown() {
       const now = new Date();
+      const latestKey = getTodayKey();
+      if (latestKey !== todayKey) {
+        todayKey = latestKey;
+        if (firebaseReady && db && firebaseUser) {
+          subscribeDailyRanking();
+        }
+        if (currentMode === 'daily') {
+          loadDailyGame(true);
+        }
+      }
+
       const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
       const diff = Math.max(0, tomorrow - now);
       const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
@@ -2680,6 +2861,13 @@
         el.classList.remove('flex');
         delete modalCloseTimers[id];
       }, 300);
+
+      if (id === 'modal-help' && returnToDailyReady) {
+        returnToDailyReady = false;
+        setTimeout(() => {
+          maybeShowDailyReadyPrompt();
+        }, 180);
+      }
     }
 
     function switchStatsTab(tabName, animate = true) {
@@ -2833,6 +3021,15 @@
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+      // Si está esperando confirmación para iniciar el reto diario, Enter arranca el cronómetro
+      if (isDailyReadyOpen()) {
+        if (e.key === 'Enter' && !isModalCurrentlyOpen('modal-help') && !isModalCurrentlyOpen('modal-stats')) {
+          e.preventDefault();
+          handleStartDailyGame();
+        }
+        return;
+      }
+
       const key = e.key;
       if (key === 'Enter') {
         e.preventDefault();
@@ -2868,6 +3065,22 @@
     });
     document.getElementById('input-welcome-name').addEventListener('input', () => {
       document.getElementById('welcome-error').classList.add('hidden');
+    });
+
+    // Eventos del modal "¿Listo para jugar la partida diaria?"
+    document.getElementById('btn-daily-ready-start').addEventListener('click', handleStartDailyGame);
+    document.getElementById('btn-daily-ready-practice').addEventListener('click', () => {
+      SFX.mode(true);
+      startPracticeGame(false);
+      animateBoardSwitch();
+    });
+    document.getElementById('btn-daily-ready-help').addEventListener('click', () => {
+      SFX.guide();
+      returnToDailyReady = true;
+      closeModal('modal-daily-ready');
+      setTimeout(() => {
+        openModal('modal-help');
+      }, 170);
     });
 
     // Eventos del botón y modal de cambiar nombre de usuario
@@ -2969,7 +3182,7 @@
       const preloadHappy = new Image();
       preloadHappy.src = 'indiHappy.png';
 
-      loadDailyGame();
+      loadDailyGame(false);
       updateCountdown();
       setInterval(updateCountdown, 1000);
       loadGitHubDictionary();
