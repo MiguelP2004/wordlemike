@@ -953,14 +953,15 @@
         <button class="modal-close text-slate-400 hover:text-white p-1 rounded-lg" data-target="modal-stats">✕</button>
       </div>
 
-      <!-- Pestañas con indicador deslizante fluido -->
-      <div class="relative grid grid-cols-2 p-1 mt-3 rounded-xl bg-slate-900/80 border border-slate-800">
-        <div id="stats-tab-indicator" class="absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-emerald-500/20 border border-emerald-500/35 shadow-sm shadow-emerald-500/15 transition-transform duration-300 ease-out pointer-events-none"></div>
-        <button id="tab-my-stats" type="button" class="relative z-10 py-1.5 text-xs font-bold rounded-lg text-emerald-300 transition-colors duration-200">
-          Mis Estadísticas
+      <!-- Pestañas con indicador deslizante fluido (Ranking protagonista + Stats compacto) -->
+      <div class="relative grid grid-cols-[72%_28%] p-1 mt-3 rounded-xl bg-slate-900/80 border border-slate-800">
+        <div id="stats-tab-indicator" class="absolute top-1 bottom-1 rounded-lg bg-emerald-500/20 border border-emerald-500/35 shadow-sm shadow-emerald-500/15 transition-all duration-300 ease-out pointer-events-none" style="left: 0.25rem; width: calc((100% - 0.5rem) * 0.72);"></div>
+        <button id="tab-ranking" type="button" class="relative z-10 py-2 text-xs sm:text-[13px] font-bold rounded-lg text-emerald-300 transition-colors duration-200 flex items-center justify-center gap-1.5">
+          <span>🏆</span>
+          <span>Ranking Diario</span>
         </button>
-        <button id="tab-ranking" type="button" class="relative z-10 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition-colors duration-200">
-          🏆 Ranking Diario
+        <button id="tab-my-stats" type="button" class="relative z-10 py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition-colors duration-200 flex items-center justify-center">
+          Stats
         </button>
       </div>
 
@@ -977,8 +978,8 @@
         </button>
       </div>
 
-      <!-- Contenido: Mis Estadísticas -->
-      <div id="panel-my-stats" class="mt-4 space-y-4">
+      <!-- Contenido: Stats -->
+      <div id="panel-my-stats" class="hidden mt-4 space-y-4">
         <div class="grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
           <div class="px-1 py-2.5 sm:p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col items-center justify-center min-w-0">
             <div id="stat-played" class="font-display font-bold text-xl sm:text-2xl leading-tight tabular-nums text-white">0</div>
@@ -1007,7 +1008,7 @@
       </div>
 
       <!-- Contenido: Ranking Diario -->
-      <div id="panel-ranking" class="hidden mt-4 space-y-3">
+      <div id="panel-ranking" class="mt-4 space-y-3">
         <div class="grid grid-cols-2 gap-2 text-center">
           <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
             <div id="rank-global-pct" class="font-display font-bold text-2xl text-emerald-400">--%</div>
@@ -3048,6 +3049,7 @@
       return used;
     }
 
+    // Devuelve el último color misterioso que ha recibido cada letra (sin puntitos múltiples)
     function getMysteryLetterColors() {
       const map = {};
       if (!isValidMysteryColorMap(state.colorMap)) return map;
@@ -3056,9 +3058,7 @@
           const ch = state.guesses[r].word[c];
           const realMark = (state.marks[r] && state.marks[r][c]) || 0;
           if (realMark >= 1 && realMark <= 3) {
-            const mystColor = state.colorMap[realMark];
-            if (!map[ch]) map[ch] = new Set();
-            map[ch].add(mystColor);
+            map[ch] = state.colorMap[realMark];
           }
         }
       }
@@ -3070,7 +3070,7 @@
       kbEl.innerHTML = '';
       const isMystActive = currentGame === 'mysterious' && !state.revealed;
       const letterMarks = isMystActive ? {} : getManualLetterMarks();
-      const mysteryLetterSets = isMystActive ? getMysteryLetterColors() : {};
+      const mysteryLetterColors = isMystActive ? getMysteryLetterColors() : {};
       const usedLetters = getUsedLetters();
 
       KEYBOARD_ROWS.forEach((row) => {
@@ -3097,20 +3097,9 @@
             btn.textContent = key;
 
             if (isMystActive) {
-              const colorSet = mysteryLetterSets[key];
-              if (colorSet && colorSet.size === 1) {
-                const onlyColor = Array.from(colorSet)[0];
-                btn.classList.add(`key-mystery-${onlyColor}`);
-              } else if (colorSet && colorSet.size > 1) {
-                // Orden alfabético fijo (blue, pink, purple) para NO filtrar nunca qué color real tiene más prioridad
-                const dotsWrap = document.createElement('span');
-                dotsWrap.className = 'absolute top-1 right-1 flex items-center gap-0.5 pointer-events-none';
-                Array.from(colorSet).sort().forEach((colKey) => {
-                  const dot = document.createElement('span');
-                  dot.className = `w-1.5 h-1.5 rounded-full ${MYSTERY_COLOR_META[colKey].dotBg}`;
-                  dotsWrap.appendChild(dot);
-                });
-                btn.appendChild(dotsWrap);
+              const latestColor = mysteryLetterColors[key];
+              if (latestColor) {
+                btn.classList.add(`key-mystery-${latestColor}`);
               }
             } else {
               if (letterMarks[key]) {
@@ -3471,7 +3460,8 @@
 
       const isRanking = tabName === 'ranking';
       if (indicator) {
-        indicator.style.transform = isRanking ? 'translateX(100%)' : 'translateX(0%)';
+        indicator.style.left = isRanking ? '0.25rem' : 'calc(0.25rem + (100% - 0.5rem) * 0.72)';
+        indicator.style.width = isRanking ? 'calc((100% - 0.5rem) * 0.72)' : 'calc((100% - 0.5rem) * 0.28)';
       }
 
       btnStats.classList.toggle('text-emerald-300', !isRanking);
@@ -3887,6 +3877,7 @@
 
     document.getElementById('btn-stats').addEventListener('click', () => {
       SFX.ranking();
+      switchStatsTab('ranking', false);
       switchStatsGame(currentGame, false);
       openModal('modal-stats');
     });
