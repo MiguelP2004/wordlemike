@@ -70,6 +70,14 @@
         radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.07), transparent 45%),
         linear-gradient(180deg, #070b14 0%, #0b1120 100%);
       pointer-events: none;
+      transition: background 0.45s ease;
+    }
+    body.mode-mysterious::before {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.12), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(30, 64, 175, 0.14), transparent 46%),
+        linear-gradient(180deg, #090714 0%, #100c20 100%);
     }
 
     /* Glassmorphism */
@@ -179,6 +187,29 @@
       border-color: #34d399;
       color: #ffffff;
       box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Colores misteriosos de Wordle Mysterious (Azul oscuro, Morado y Rosa) */
+    .tile.mystery-blue {
+      background-color: rgba(30, 64, 175, 0.94);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(0, 0, 0, 0.24));
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(30, 64, 175, 0.38);
+    }
+    .tile.mystery-purple {
+      background-color: rgba(124, 58, 237, 0.92);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.22));
+      border-color: #a78bfa;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.32);
+    }
+    .tile.mystery-pink {
+      background-color: rgba(219, 39, 119, 0.92);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.22));
+      border-color: #f472b6;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(219, 39, 119, 0.32);
     }
 
     /* Transición fluida al limpiar colores del jugador tras terminar la partida */
@@ -429,6 +460,30 @@
       border-color: rgba(125, 211, 252, 0.85);
       color: #bae6fd;
     }
+    .key-btn.key-mystery-blue {
+      background: rgba(30, 64, 175, 0.42);
+      border-color: rgba(96, 165, 250, 0.72);
+      color: #bfdbfe;
+    }
+    .key-btn.key-mystery-purple {
+      background: rgba(124, 58, 237, 0.34);
+      border-color: rgba(167, 139, 250, 0.72);
+      color: #ddd6fe;
+    }
+    .key-btn.key-mystery-pink {
+      background: rgba(219, 39, 119, 0.34);
+      border-color: rgba(244, 114, 182, 0.72);
+      color: #fbcfe8;
+    }
+
+    /* Halo pulsante para el modal de inicio de Wordle Mysterious */
+    @keyframes readyPulseRingMystery {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.42), 0 10px 28px rgba(168, 85, 247, 0.26); }
+      50% { box-shadow: 0 0 0 10px rgba(168, 85, 247, 0), 0 10px 32px rgba(236, 72, 153, 0.35); }
+    }
+    .ready-logo-glow-mystery {
+      animation: readyPulseRingMystery 2.6s ease-in-out infinite;
+    }
 
     /* Scrollbar sutil */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -503,21 +558,21 @@
   <div id="modal-daily-ready" class="modal-backdrop fixed inset-0 z-[68] hidden items-center justify-center bg-slate-950/82 backdrop-blur-md p-4">
     <div id="daily-ready-card" class="modal-card glass-panel w-full max-w-sm rounded-3xl p-6 sm:p-7 shadow-2xl shadow-emerald-500/15 border border-emerald-500/35 text-center">
       <!-- Logo circular con halo pulsante -->
-      <div class="ready-logo-glow mx-auto w-20 h-20 rounded-full overflow-hidden border-2 border-emerald-400/75 bg-slate-900/95 flex items-center justify-center mb-4">
+      <div id="daily-ready-logo-ring" class="ready-logo-glow mx-auto w-20 h-20 rounded-full overflow-hidden border-2 border-emerald-400/75 bg-slate-900/95 flex items-center justify-center mb-4">
         <img src="indiBola.png" alt="Wordle Mike" class="w-full h-full object-cover object-center" onerror="this.style.display='none'; document.getElementById('daily-ready-logo-fallback').classList.remove('hidden');" />
         <div id="daily-ready-logo-fallback" class="hidden w-full h-full rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 flex items-center justify-center font-display font-bold text-slate-950 text-3xl">
           M
         </div>
       </div>
 
-      <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-3">
-        <span>📅</span>
-        <span>Reto Diario</span>
-        <span class="text-emerald-500/70">·</span>
+      <span id="daily-ready-badge" class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-3">
+        <span id="daily-ready-badge-icon">📅</span>
+        <span id="daily-ready-badge-label">Wordle Mike</span>
+        <span class="opacity-60">·</span>
         <span id="daily-ready-date"></span>
       </span>
 
-      <h2 class="font-display font-bold text-xl sm:text-2xl text-white leading-snug">
+      <h2 id="daily-ready-title" class="font-display font-bold text-xl sm:text-2xl text-white leading-snug">
         ¿Listo para jugar la partida diaria?
       </h2>
       <p id="daily-ready-subtitle" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
@@ -526,8 +581,8 @@
 
       <!-- Indicador visual del cronómetro en espera -->
       <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-900/85 border border-slate-700/70 text-xs text-slate-300">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>Tiempo: <strong class="font-mono text-emerald-300">0:00</strong></span>
+        <span id="daily-ready-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Tiempo: <strong id="daily-ready-timer-label" class="font-mono text-emerald-300">0:00</strong></span>
         <span class="text-slate-600">•</span>
         <span class="text-slate-400">8 intentos</span>
       </div>
@@ -559,6 +614,15 @@
             <span>Cómo jugar</span>
           </button>
         </div>
+
+        <button
+          id="btn-daily-ready-switch-game"
+          type="button"
+          class="w-full py-1.5 rounded-xl text-[11px] font-semibold text-fuchsia-300/90 hover:text-fuchsia-200 hover:bg-fuchsia-500/10 transition flex items-center justify-center gap-1.5"
+        >
+          <span>🔮</span>
+          <span id="daily-ready-switch-label">O ir a Wordle Mysterious</span>
+        </button>
       </div>
     </div>
   </div>
@@ -613,7 +677,7 @@
   </div>
 
   <!-- Cabecera -->
-  <header class="w-full max-w-xl mx-auto px-2.5 sm:px-3 pt-2.5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2 overflow-visible">
+  <header class="w-full max-w-xl mx-auto px-2.5 sm:px-3 pt-2 pb-1.5 flex items-center justify-between gap-1.5 sm:gap-2 overflow-visible">
     <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
       <div id="brand-logo" class="logo-wrapper relative z-20 w-9 h-9 sm:w-11 sm:h-11 shrink-0 select-none rounded-full overflow-hidden border-2 border-emerald-400/50 bg-slate-900/90 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
         <img id="logo-bola" src="indiBola.png" alt="Wordle Mike" class="logo-img w-full h-full object-cover object-center" onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');" />
@@ -623,9 +687,9 @@
         </div>
       </div>
 
-      <!-- En móvil: "Wordle Mike" ocupa su propia fila completa sin cortarse jamás; badge y usuario van limpios debajo -->
+      <!-- En móvil: el título ocupa su propia fila completa sin cortarse jamás; badge y usuario van limpios debajo -->
       <div class="min-w-0 grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_auto] items-center gap-x-1.5 gap-y-1">
-        <h1 class="col-span-2 sm:col-span-1 font-display font-bold text-[14px] min-[360px]:text-[15.5px] min-[390px]:text-base sm:text-xl leading-none tracking-tight text-white whitespace-nowrap">
+        <h1 id="brand-title" class="col-span-2 sm:col-span-1 font-display font-bold text-[14px] min-[360px]:text-[15.5px] min-[390px]:text-base sm:text-xl leading-none tracking-tight text-white whitespace-nowrap">
           Wordle Mike
         </h1>
         <span id="mode-badge" class="justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
@@ -662,7 +726,7 @@
       </button>
 
       <!-- Botón Cómo Jugar -->
-      <button id="btn-help" title="Cómo jugar a Wordle Mike" class="glass-panel hover:bg-slate-800/80 p-1.5 sm:p-2 rounded-xl text-slate-300 hover:text-amber-300 transition active:scale-95" aria-label="Cómo jugar">
+      <button id="btn-help" title="Cómo jugar" class="glass-panel hover:bg-slate-800/80 p-1.5 sm:p-2 rounded-xl text-slate-300 hover:text-amber-300 transition active:scale-95" aria-label="Cómo jugar">
         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10"/>
           <path stroke-linecap="round" stroke-linejoin="round" d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/>
@@ -671,8 +735,25 @@
     </div>
   </header>
 
+  <!-- Selector compacto de juego diario (Wordle Mike <-> Wordle Mysterious) -->
+  <div class="w-full max-w-xl mx-auto px-2.5 sm:px-3 pb-1.5">
+    <div id="game-switcher" class="relative grid grid-cols-2 p-0.5 rounded-xl bg-slate-900/75 border border-slate-800/90 backdrop-blur-md">
+      <div id="game-tab-indicator" class="absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-[10px] bg-emerald-500/20 border border-emerald-500/40 shadow-sm shadow-emerald-500/15 transition-all duration-300 ease-out pointer-events-none"></div>
+      <button id="btn-game-mike" type="button" class="relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-emerald-300 transition-colors duration-200 flex items-center justify-center gap-1.5">
+        <span>🧩</span>
+        <span>Wordle Mike</span>
+        <span id="status-pill-mike" class="hidden text-[10px] leading-none"></span>
+      </button>
+      <button id="btn-game-mysterious" type="button" class="relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-slate-400 hover:text-white transition-colors duration-200 flex items-center justify-center gap-1.5">
+        <span>🔮</span>
+        <span>Wordle Mysterious</span>
+        <span id="status-pill-mysterious" class="hidden text-[10px] leading-none"></span>
+      </button>
+    </div>
+  </div>
+
   <!-- Barra de estado sutil (Temporizador diario / Nueva partida en práctica) -->
-  <div class="w-full max-w-xl mx-auto px-3 pb-1.5 flex items-center justify-between text-[11px] text-slate-400">
+  <div class="w-full max-w-xl mx-auto px-3 pb-1 flex items-center justify-between text-[11px] text-slate-400">
     <div id="daily-info" class="flex items-center gap-2">
       <span id="daily-date-label" class="font-medium text-slate-300"></span>
       <span class="text-slate-600">•</span>
@@ -691,12 +772,15 @@
   </div>
 
   <!-- Área Principal del Tablero -->
-  <main class="flex-1 w-full max-w-xl mx-auto px-2 sm:px-3 flex flex-col items-center justify-between pb-2">
+  <main class="flex-1 w-full max-w-xl mx-auto px-2 sm:px-3 flex flex-col items-center justify-between pb-1.5">
 
     <!-- Banner superior tras finalizar la partida y revelar los colores reales -->
-    <div id="secret-reveal-banner" class="hidden w-full max-w-[465px] mb-1.5 px-3.5 py-2 rounded-xl glass-panel border border-emerald-500/35 bg-emerald-950/25 items-center justify-center gap-2 text-center shadow-lg shadow-emerald-500/10">
-      <span id="secret-reveal-label" class="text-xs sm:text-sm text-slate-300 font-medium"></span>
-      <strong id="secret-reveal-word" class="font-display font-bold text-sm sm:text-base tracking-[0.18em] text-emerald-400"></strong>
+    <div id="secret-reveal-banner" class="hidden w-full max-w-[465px] mb-1 px-3.5 py-2 rounded-xl glass-panel border border-emerald-500/35 bg-emerald-950/25 flex-col items-center justify-center gap-1.5 text-center shadow-lg shadow-emerald-500/10">
+      <div class="flex items-center justify-center gap-2 flex-wrap">
+        <span id="secret-reveal-label" class="text-xs sm:text-sm text-slate-300 font-medium"></span>
+        <strong id="secret-reveal-word" class="font-display font-bold text-sm sm:text-base tracking-[0.18em] text-emerald-400"></strong>
+      </div>
+      <div id="secret-reveal-mystery-key" class="hidden flex-wrap items-center justify-center gap-2 text-[11px] font-semibold"></div>
     </div>
 
     <!-- Tablero de 8 filas x 5 columnas + Panel de pistas Wordle 500 + Pincel -->
@@ -726,15 +810,27 @@
     </div>
   </main>
 
-  <!-- MODAL: CÓMO JUGAR -->
+  <!-- MODAL: CÓMO JUGAR (WORDLE MIKE + WORDLE MYSTERIOUS) -->
   <div id="modal-help" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="modal-card glass-panel w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl p-5 shadow-2xl border border-slate-700/60">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <h2 class="font-display font-bold text-xl text-white">Cómo jugar a Wordle Mike</h2>
+        <h2 id="help-modal-title" class="font-display font-bold text-xl text-white">Cómo jugar</h2>
         <button class="modal-close text-slate-400 hover:text-white p-1 rounded-lg" data-target="modal-help">✕</button>
       </div>
 
-      <div class="space-y-4 mt-4 text-sm text-slate-300 leading-relaxed">
+      <!-- Pestañas de tutorial por modo -->
+      <div class="relative grid grid-cols-2 p-1 mt-3 rounded-xl bg-slate-900/80 border border-slate-800">
+        <div id="help-tab-indicator" class="absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-emerald-500/20 border border-emerald-500/35 shadow-sm shadow-emerald-500/15 transition-all duration-300 ease-out pointer-events-none"></div>
+        <button id="tab-help-mike" type="button" class="relative z-10 py-1.5 text-xs font-bold rounded-lg text-emerald-300 transition-colors duration-200">
+          🧩 Wordle Mike
+        </button>
+        <button id="tab-help-mysterious" type="button" class="relative z-10 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition-colors duration-200">
+          🔮 Mysterious
+        </button>
+      </div>
+
+      <!-- Tutorial: Wordle Mike -->
+      <div id="help-panel-mike" class="space-y-4 mt-4 text-sm text-slate-300 leading-relaxed">
         <p>Adivina la palabra secreta de <strong class="text-white">5 letras</strong> en español en un máximo de <strong class="text-white">8 intentos</strong>.</p>
 
         <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
@@ -787,7 +883,43 @@
         </div>
       </div>
 
-      <button class="modal-close mt-5 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition" data-target="modal-help">
+      <!-- Tutorial: Wordle Mysterious -->
+      <div id="help-panel-mysterious" class="hidden space-y-4 mt-4 text-sm text-slate-300 leading-relaxed">
+        <p>Adivina la palabra secreta de <strong class="text-white">5 letras</strong> en un máximo de <strong class="text-white">8 intentos</strong>… ¡pero con los colores camuflados!</p>
+
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-fuchsia-500/25 space-y-2.5">
+          <h3 class="font-semibold text-white flex items-center gap-1.5">🔮 El giro misterioso</h3>
+          <p class="text-xs text-slate-300">Aquí cada casilla <strong class="text-white">SÍ se colorea automáticamente</strong> al enviar tu palabra (no hace falta tocarlas), pero en lugar de verde, amarillo y rojo verás <strong class="text-white">3 colores misteriosos</strong>:</p>
+          <div class="flex items-center justify-around gap-1.5 pt-1 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-[#1e40af] border border-[#60a5fa] text-white shadow">Azul</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#7c3aed] border border-[#a78bfa] text-white shadow">Morado</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#db2777] border border-[#f472b6] text-white shadow">Rosa</span>
+          </div>
+          <p class="text-xs text-slate-300 pt-0.5">
+            En cada partida, esos 3 colores se asignan <strong class="text-fuchsia-300">al azar</strong> a los verdaderos <strong class="text-emerald-300">Verde</strong> (sitio exacto), <strong class="text-amber-300">Amarillo</strong> (otro sitio) y <strong class="text-rose-300">Rojo</strong> (no está).
+          </p>
+        </div>
+
+        <!-- Ejemplo práctico Wordle Mysterious -->
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-white flex items-center gap-1.5">💡 Ejemplo práctico</h3>
+            <span class="text-[11px] text-slate-400">Secreta: <strong class="font-display text-fuchsia-300 tracking-wider">BROMA</strong></span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 max-w-[230px] mx-auto">
+            <div class="h-9 rounded-lg tile mystery-purple text-sm">P</div>
+            <div class="h-9 rounded-lg tile mystery-purple text-sm">L</div>
+            <div class="h-9 rounded-lg tile mystery-purple text-sm">A</div>
+            <div class="h-9 rounded-lg tile mystery-purple text-sm">Z</div>
+            <div class="h-9 rounded-lg tile mystery-pink text-sm">A</div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Como el <strong class="text-violet-300">Morado</strong> sale casi en todas las letras, se podría deducir que es el <strong class="text-rose-300">Rojo</strong> (no está). La <strong class="text-pink-300">A</strong> final podría ser tanto <strong class="text-emerald-300">verde</strong> como <strong class="text-amber-300">amarilla</strong>.
+          </p>
+        </div>
+      </div>
+
+      <button id="btn-help-close" class="modal-close mt-5 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition" data-target="modal-help">
         ¡Entendido!
       </button>
     </div>
@@ -809,6 +941,19 @@
         </button>
         <button id="tab-ranking" type="button" class="relative z-10 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition-colors duration-200">
           🏆 Ranking Diario
+        </button>
+      </div>
+
+      <!-- Selector de modo dentro de Estadísticas y Ranking -->
+      <div class="relative grid grid-cols-2 p-0.5 mt-2.5 rounded-xl bg-slate-950/75 border border-slate-800/90">
+        <div id="stats-game-indicator" class="absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-lg bg-emerald-500/18 border border-emerald-500/35 transition-all duration-300 ease-out pointer-events-none"></div>
+        <button id="stats-game-mike" type="button" class="relative z-10 py-1 text-[11px] font-bold rounded-lg text-emerald-300 transition-colors duration-200 flex items-center justify-center gap-1">
+          <span>🧩</span>
+          <span>Wordle Mike</span>
+        </button>
+        <button id="stats-game-mysterious" type="button" class="relative z-10 py-1 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition-colors duration-200 flex items-center justify-center gap-1">
+          <span>🔮</span>
+          <span>Mysterious</span>
         </button>
       </div>
 
@@ -883,11 +1028,19 @@
       <div class="my-4 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
         <div id="endgame-word-label" class="text-[11px] uppercase tracking-wider text-slate-400">La palabra secreta era:</div>
         <div id="endgame-word" class="font-display font-bold text-3xl tracking-[0.22em] text-emerald-400 mt-1"></div>
+        <div id="endgame-mystery-key" class="hidden mt-3 pt-2.5 border-t border-slate-800/90 flex-col items-center gap-1.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Tu código misterioso era:</div>
+          <div id="endgame-mystery-key-items" class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold"></div>
+        </div>
       </div>
 
       <div class="flex flex-col gap-2">
         <button id="btn-endgame-action" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-95">
           Ver Ranking Diario
+        </button>
+        <button id="btn-endgame-other-daily" type="button" class="hidden w-full py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-fuchsia-500/35 text-fuchsia-200 font-semibold text-xs sm:text-sm transition active:scale-95 items-center justify-center gap-1.5">
+          <span id="endgame-other-daily-icon">🔮</span>
+          <span id="endgame-other-daily-label">Jugar Wordle Mysterious hoy</span>
         </button>
       </div>
     </div>
@@ -1253,15 +1406,82 @@
     }
 
     // Hash determinista FNV-1a sobre YYYY-MM-DD para elegir siempre la misma palabra mundial ese día
-    function getDailyWord(dateKey) {
+    function hashIndexForKey(str) {
       let hash = 2166136261;
-      const str = `WordleMike-ES-${dateKey}`;
       for (let i = 0; i < str.length; i++) {
         hash ^= str.charCodeAt(i);
         hash = Math.imul(hash, 16777619);
       }
-      const idx = Math.abs(hash) % SOLUTIONS.length;
-      return SOLUTIONS[idx];
+      return Math.abs(hash) % SOLUTIONS.length;
+    }
+
+    function getDailyWord(dateKey, gameType = 'mike') {
+      const mikeIdx = hashIndexForKey(`WordleMike-ES-${dateKey}`);
+      if (gameType !== 'mysterious') {
+        return SOLUTIONS[mikeIdx];
+      }
+      let mystIdx = hashIndexForKey(`WordleMysterious-ES-${dateKey}`);
+      if (SOLUTIONS.length > 1 && mystIdx === mikeIdx) {
+        mystIdx = (mystIdx + 1) % SOLUTIONS.length;
+      }
+      return SOLUTIONS[mystIdx];
+    }
+
+    // Colores misteriosos (Azul oscuro, Morado y Rosa) asignados al azar por usuario y partida
+    const MYSTERY_PALETTE = ['blue', 'purple', 'pink'];
+    const MYSTERY_COLOR_META = {
+      blue:   { label: 'Azul',   swatchBg: 'bg-[#1e40af] border-[#60a5fa]', dotBg: 'bg-[#60a5fa]' },
+      purple: { label: 'Morado', swatchBg: 'bg-[#7c3aed] border-[#a78bfa]', dotBg: 'bg-[#a78bfa]' },
+      pink:   { label: 'Rosa',   swatchBg: 'bg-[#db2777] border-[#f472b6]', dotBg: 'bg-[#f472b6]' }
+    };
+
+    function createMysteryColorMap() {
+      const pool = [...MYSTERY_PALETTE];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return { 1: pool[0], 2: pool[1], 3: pool[2] };
+    }
+
+    // Compatibilidad automática por si alguna partida guardada hoy tenía el antiguo 'gold'
+    function normalizeMysteryColorMap(map) {
+      if (!map || typeof map !== 'object') return null;
+      const normalized = {
+        1: map[1] === 'gold' ? 'blue' : map[1],
+        2: map[2] === 'gold' ? 'blue' : map[2],
+        3: map[3] === 'gold' ? 'blue' : map[3]
+      };
+      return isValidMysteryColorMap(normalized) ? normalized : null;
+    }
+
+    function isValidMysteryColorMap(map) {
+      if (!map || typeof map !== 'object') return false;
+      const vals = [map[1], map[2], map[3]];
+      return vals.every((v) => MYSTERY_PALETTE.includes(v)) && new Set(vals).size === 3;
+    }
+
+    function buildMysteryKeyLegendHtml(colorMap) {
+      if (!isValidMysteryColorMap(colorMap)) return '';
+      const entries = [
+        { realCode: 3, realLabel: 'Verde',    realText: 'text-emerald-300' },
+        { realCode: 2, realLabel: 'Amarillo', realText: 'text-amber-300' },
+        { realCode: 1, realLabel: 'Rojo',     realText: 'text-rose-300' }
+      ];
+      return entries
+        .map(({ realCode, realLabel, realText }) => {
+          const mystKey = colorMap[realCode];
+          const meta = MYSTERY_COLOR_META[mystKey];
+          return `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-700/70">
+              <span class="w-2.5 h-2.5 rounded-full border ${meta.swatchBg}"></span>
+              <span class="text-slate-200">${meta.label}</span>
+              <span class="text-slate-500">=</span>
+              <span class="${realText}">${realLabel}</span>
+            </span>
+          `;
+        })
+        .join('');
     }
 
     function getRandomPracticeWord() {
@@ -1335,12 +1555,22 @@
        ========================================================================= */
     const STORAGE_KEYS = {
       dailyState: 'wordlemike_daily_v1',
+      dailyStateMysterious: 'wordlemike_mysterious_daily_v1',
       stats: 'wordlemike_stats_v1',
+      statsMysterious: 'wordlemike_mysterious_stats_v1',
       nickname: 'wordlemike_nickname_v1',
       playerSynced: 'wordlemike_player_synced_v1',
       clientId: 'wordlemike_client_id_v1',
       localRank: 'wordlemike_local_rank_v1'
     };
+
+    function getDailyStorageKey(gameType = currentGame) {
+      return gameType === 'mysterious' ? STORAGE_KEYS.dailyStateMysterious : STORAGE_KEYS.dailyState;
+    }
+
+    function getStatsStorageKey(gameType = currentGame) {
+      return gameType === 'mysterious' ? STORAGE_KEYS.statsMysterious : STORAGE_KEYS.stats;
+    }
 
     function safeStorageGet(key, fallback = null) {
       try {
@@ -1366,16 +1596,30 @@
       return id;
     }
 
+    function createDefaultStats() {
+      return {
+        played: 0,
+        wins: 0,
+        streak: 0,
+        maxStreak: 0,
+        dist: [0, 0, 0, 0, 0, 0, 0, 0]
+      };
+    }
+
     const clientId = getOrCreateClientId();
+    let currentGame = 'mike';  // 'mike' | 'mysterious'
     let currentMode = 'daily'; // 'daily' | 'practice'
+    let activeStatsGame = 'mike';
     let todayKey = getTodayKey();
-    let targetWord = getDailyWord(todayKey);
-    let practiceSession = null; // Mantiene el progreso del modo infinito al cambiar a Diario
+    let targetWord = getDailyWord(todayKey, 'mike');
+    const practiceSessions = { mike: null, mysterious: null };
 
     let state = {
       dateKey: todayKey,
+      gameType: 'mike',
       guesses: [],       // [{ word: 'BROMA', clues: {greens, yellows, reds} }]
       marks: [],         // Matriz [row][col] -> 0 gris, 1 rojo, 2 amarillo, 3 verde
+      colorMap: null,    // Solo en Mysterious: { 1: 'blue'|'purple'|'pink', 2: ..., 3: ... }
       activeRow: Array.from({ length: WORD_LEN }, () => ({ char: '', auto: false })),
       cursor: 0,
       status: 'playing', // 'playing' | 'won' | 'lost'
@@ -1390,13 +1634,10 @@
     let revealTimers = [];
     let activeRevealContext = null;
 
-    let stats = safeStorageGet(STORAGE_KEYS.stats, {
-      played: 0,
-      wins: 0,
-      streak: 0,
-      maxStreak: 0,
-      dist: [0, 0, 0, 0, 0, 0, 0, 0]
-    });
+    const allStats = {
+      mike: safeStorageGet(STORAGE_KEYS.stats, createDefaultStats()),
+      mysterious: safeStorageGet(STORAGE_KEYS.statsMysterious, createDefaultStats())
+    };
 
 
     /* =========================================================================
@@ -1623,10 +1864,7 @@
                 setTimeout(() => maybeShowDailyReadyPrompt(), 320);
               }
               if (changedOffline) {
-                const dailyStateObj = currentMode === 'daily' ? state : safeStorageGet(STORAGE_KEYS.dailyState, null);
-                if (dailyStateObj && dailyStateObj.dateKey === todayKey && dailyStateObj.status !== 'playing') {
-                  await saveDailyScore(remoteNick, true, dailyStateObj);
-                }
+                await syncNicknameToCompletedDailies(remoteNick);
               }
             }
           } else if (savedNick && !alreadySynced) {
@@ -1642,15 +1880,33 @@
         // Escuchar en tiempo real cualquier cambio hecho desde Firebase sobre el nombre de este usuario
         subscribePlayerProfile();
 
-        // Si el jugador ya terminó la partida diaria antes de conectarse Firebase, sincronizarla automáticamente
-        const savedDaily = safeStorageGet(STORAGE_KEYS.dailyState, null);
-        if (savedDaily && savedDaily.dateKey === todayKey && savedDaily.status !== 'playing' && !savedDaily.syncedToCloud) {
-          await saveDailyScore(activeNick || 'Anónimo', true, savedDaily);
+        // Si el jugador ya terminó alguna partida diaria antes de conectarse Firebase, sincronizarlas automáticamente
+        for (const gType of ['mike', 'mysterious']) {
+          const savedDaily = (currentMode === 'daily' && currentGame === gType)
+            ? state
+            : safeStorageGet(getDailyStorageKey(gType), null);
+          if (savedDaily && savedDaily.dateKey === todayKey && savedDaily.status !== 'playing' && !savedDaily.syncedToCloud) {
+            await saveDailyScore(activeNick || 'Anónimo', true, savedDaily, gType);
+          }
         }
       } catch (err) {
         console.warn('Firebase no disponible, usando modo local:', err);
         firebaseReady = false;
         renderLocalRankingFallback();
+      }
+    }
+
+    let latestRankingEntries = [];
+    let isRankingUsingLocal = true;
+
+    async function syncNicknameToCompletedDailies(newNick) {
+      for (const gType of ['mike', 'mysterious']) {
+        const dailyStateObj = (currentMode === 'daily' && currentGame === gType)
+          ? state
+          : safeStorageGet(getDailyStorageKey(gType), null);
+        if (dailyStateObj && dailyStateObj.dateKey === todayKey && dailyStateObj.status !== 'playing') {
+          await saveDailyScore(newNick, true, dailyStateObj, gType);
+        }
       }
     }
 
@@ -1669,7 +1925,9 @@
               allToday.push(data);
             }
           });
-          renderRankingData(allToday, false);
+          latestRankingEntries = allToday;
+          isRankingUsingLocal = false;
+          renderActiveRanking();
         },
         (err) => {
           console.warn('Error leyendo ranking:', err);
@@ -1707,11 +1965,8 @@
           }
 
           if (hasChanged) {
-            // Si ya completó el reto diario de hoy, sincronizamos también su nuevo nombre en el Ranking Diario
-            const dailyStateObj = currentMode === 'daily' ? state : safeStorageGet(STORAGE_KEYS.dailyState, null);
-            if (dailyStateObj && dailyStateObj.dateKey === todayKey && dailyStateObj.status !== 'playing') {
-              saveDailyScore(remoteNick, true, dailyStateObj);
-            }
+            // Si ya completó alguno de los retos diarios de hoy, sincronizamos también su nuevo nombre en el Ranking Diario
+            syncNicknameToCompletedDailies(remoteNick);
           }
         },
         (err) => {
@@ -1720,13 +1975,14 @@
       );
     }
 
-    // Registra o actualiza la marca del MODO DIARIO (nunca actúa en modo infinito/práctica)
-    async function saveDailyScore(nickname, silent = false, dailyTargetState = null) {
+    // Registra o actualiza la marca del MODO DIARIO (Wordle Mike o Wordle Mysterious; nunca actúa en práctica)
+    async function saveDailyScore(nickname, silent = false, dailyTargetState = null, gameTypeOverride = null) {
       const targetState = dailyTargetState || (currentMode === 'daily' ? state : null);
       if (!targetState || targetState.dateKey !== todayKey || targetState.status === 'playing') {
         return;
       }
 
+      const gameType = gameTypeOverride || targetState.gameType || currentGame;
       const trimmed = (nickname || '').trim().slice(0, 16);
       const cleanNick = trimmed || 'Anónimo';
       if (trimmed) {
@@ -1735,6 +1991,7 @@
 
       const entry = {
         dateKey: todayKey,
+        gameMode: gameType,
         clientId: clientId,
         nickname: cleanNick,
         won: targetState.status === 'won',
@@ -1743,9 +2000,13 @@
         updatedAt: Date.now()
       };
 
-      // Guardar o actualizar siempre en respaldo local (sin duplicar al mismo jugador)
+      // Guardar o actualizar siempre en respaldo local (sin duplicar al mismo jugador ni mezclar modos)
       const localList = safeStorageGet(STORAGE_KEYS.localRank, []);
-      const filtered = localList.filter((e) => !(e.dateKey === todayKey && (e.clientId === clientId || (!e.clientId && e.nickname === cleanNick))));
+      const filtered = localList.filter((e) => {
+        const entryGame = e.gameMode || 'mike';
+        const samePlayer = e.clientId === clientId || (!e.clientId && e.nickname === cleanNick);
+        return !(e.dateKey === todayKey && entryGame === gameType && samePlayer);
+      });
       filtered.push(entry);
       safeStorageSet(STORAGE_KEYS.localRank, filtered);
 
@@ -1753,7 +2014,9 @@
 
       if (firebaseReady && db && firebaseUser) {
         try {
-          const docId = `${todayKey}_${firebaseUser.uid}`;
+          const docId = gameType === 'mysterious'
+            ? `${todayKey}_mysterious_${firebaseUser.uid}`
+            : `${todayKey}_${firebaseUser.uid}`;
           const docRef = getRankingDocRef(docId);
           await setDoc(docRef, { ...entry, uid: firebaseUser.uid });
           targetState.syncedToCloud = true;
@@ -1774,28 +2037,35 @@
         }
       }
 
-      // Persistir cambios del estado diario
-      safeStorageSet(STORAGE_KEYS.dailyState, targetState);
-      if (currentMode === 'daily' && state === targetState) {
+      // Persistir cambios del estado diario en el slot de su juego correspondiente
+      safeStorageSet(getDailyStorageKey(gameType), targetState);
+      if (currentMode === 'daily' && currentGame === gameType && state === targetState) {
         persistDailyState();
       }
     }
 
     function renderLocalRankingFallback() {
-      const localList = safeStorageGet(STORAGE_KEYS.localRank, []).filter((e) => e.dateKey === todayKey);
-      renderRankingData(localList, true);
+      latestRankingEntries = safeStorageGet(STORAGE_KEYS.localRank, []).filter((e) => e.dateKey === todayKey);
+      isRankingUsingLocal = true;
+      renderActiveRanking();
     }
 
-    function renderRankingData(entries, isLocal) {
+    function renderActiveRanking() {
+      const filteredEntries = latestRankingEntries.filter((e) => (e.gameMode || 'mike') === activeStatsGame);
+      renderRankingData(filteredEntries, isRankingUsingLocal, activeStatsGame);
+    }
+
+    function renderRankingData(entries, isLocal, gameType = activeStatsGame) {
       const total = entries.length;
       const winners = entries.filter((e) => e.won);
       const pct = total > 0 ? Math.round((winners.length / total) * 100) : 0;
+      const gameTitle = gameType === 'mysterious' ? 'Wordle Mysterious' : 'Wordle Mike';
 
       document.getElementById('rank-global-total').textContent = total;
       document.getElementById('rank-global-pct').textContent = `${pct}%`;
       document.getElementById('rank-status-note').textContent = isLocal
-        ? 'Ranking local del dispositivo (configura Firebase para ranking global)'
-        : `Ranking global en directo · ${formatDisplayDate(todayKey)}`;
+        ? `Ranking local · ${gameTitle}`
+        : `Ranking global en directo · ${gameTitle} · ${formatDisplayDate(todayKey)}`;
 
       // Ordenar en memoria: menos intentos primero, luego menor tiempo
       winners.sort((a, b) => {
@@ -1922,17 +2192,81 @@
     }
 
     function openDailyReadyModal() {
+      const isMyst = currentGame === 'mysterious';
+      const cardEl = document.getElementById('daily-ready-card');
+      const logoRingEl = document.getElementById('daily-ready-logo-ring');
+      const badgeEl = document.getElementById('daily-ready-badge');
+      const badgeIconEl = document.getElementById('daily-ready-badge-icon');
+      const badgeLabelEl = document.getElementById('daily-ready-badge-label');
       const dateEl = document.getElementById('daily-ready-date');
+      const titleEl = document.getElementById('daily-ready-title');
       const subtitleEl = document.getElementById('daily-ready-subtitle');
+      const dotEl = document.getElementById('daily-ready-dot');
+      const timerLabelEl = document.getElementById('daily-ready-timer-label');
+      const startBtnEl = document.getElementById('btn-daily-ready-start');
+      const switchBtnEl = document.getElementById('btn-daily-ready-switch-game');
+      const switchLabelEl = document.getElementById('daily-ready-switch-label');
       const savedNick = (safeStorageGet(STORAGE_KEYS.nickname, '') || '').trim();
 
-      if (dateEl) {
-        dateEl.textContent = formatDisplayDate(todayKey);
+      if (dateEl) dateEl.textContent = formatDisplayDate(todayKey);
+      if (badgeIconEl) badgeIconEl.textContent = isMyst ? '🔮' : '📅';
+      if (badgeLabelEl) badgeLabelEl.textContent = isMyst ? 'Wordle Mysterious' : 'Wordle Mike';
+
+      if (titleEl) {
+        titleEl.textContent = isMyst
+          ? '¿Listo para Wordle Mysterious?'
+          : '¿Listo para jugar la partida diaria?';
       }
       if (subtitleEl) {
-        subtitleEl.textContent = savedNick
-          ? `¡Vamos, ${savedNick}! El cronómetro del ranking empezará en cuanto pulses el botón.`
-          : 'El cronómetro del Ranking Diario empezará en cuanto pulses el botón.';
+        if (isMyst) {
+          subtitleEl.textContent = savedNick
+            ? `¡Vamos, ${savedNick}! Descifra los 3 colores misteriosos y la palabra de hoy. El cronómetro arranca al empezar.`
+            : 'Descifra los 3 colores misteriosos y la palabra de hoy. El cronómetro arranca al empezar.';
+        } else {
+          subtitleEl.textContent = savedNick
+            ? `¡Vamos, ${savedNick}! El cronómetro del ranking empezará en cuanto pulses el botón.`
+            : 'El cronómetro del Ranking Diario empezará en cuanto pulses el botón.';
+        }
+      }
+
+      if (cardEl) {
+        cardEl.classList.toggle('border-emerald-500/35', !isMyst);
+        cardEl.classList.toggle('shadow-emerald-500/15', !isMyst);
+        cardEl.classList.toggle('border-fuchsia-500/40', isMyst);
+        cardEl.classList.toggle('shadow-fuchsia-500/20', isMyst);
+      }
+      if (logoRingEl) {
+        logoRingEl.classList.toggle('ready-logo-glow', !isMyst);
+        logoRingEl.classList.toggle('border-emerald-400/75', !isMyst);
+        logoRingEl.classList.toggle('ready-logo-glow-mystery', isMyst);
+        logoRingEl.classList.toggle('border-fuchsia-400/75', isMyst);
+      }
+      if (badgeEl) {
+        badgeEl.className = isMyst
+          ? 'inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/35 mb-3'
+          : 'inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-3';
+      }
+      if (dotEl) {
+        dotEl.className = isMyst
+          ? 'w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      }
+      if (timerLabelEl) {
+        timerLabelEl.className = isMyst ? 'font-mono text-fuchsia-300' : 'font-mono text-emerald-300';
+      }
+      if (startBtnEl) {
+        startBtnEl.className = isMyst
+          ? 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 hover:from-violet-400 hover:via-fuchsia-400 hover:to-pink-400 text-white font-display font-bold text-base shadow-lg shadow-fuchsia-500/25 transition active:scale-[0.98] flex items-center justify-center gap-2'
+          : 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold text-base shadow-lg shadow-emerald-500/25 transition active:scale-[0.98] flex items-center justify-center gap-2';
+      }
+      if (switchBtnEl && switchLabelEl) {
+        switchBtnEl.querySelector('span:first-child').textContent = isMyst ? '🧩' : '🔮';
+        switchLabelEl.textContent = isMyst
+          ? 'O ir a Wordle Mike'
+          : 'O ir a Wordle Mysterious';
+        switchBtnEl.className = isMyst
+          ? 'w-full py-1.5 rounded-xl text-[11px] font-semibold text-emerald-300/90 hover:text-emerald-200 hover:bg-emerald-500/10 transition flex items-center justify-center gap-1.5'
+          : 'w-full py-1.5 rounded-xl text-[11px] font-semibold text-fuchsia-300/90 hover:text-fuchsia-200 hover:bg-fuchsia-500/10 transition flex items-center justify-center gap-1.5';
       }
 
       openModal('modal-daily-ready');
@@ -2060,11 +2394,8 @@
       // Actualizar perfil en "players"
       await registerPlayerInDB(newName, true);
 
-      // Si ya completó el modo diario de hoy, sincronizar también el nuevo nombre en el Ranking Diario
-      const dailyStateObj = currentMode === 'daily' ? state : safeStorageGet(STORAGE_KEYS.dailyState, null);
-      if (dailyStateObj && dailyStateObj.dateKey === todayKey && dailyStateObj.status !== 'playing') {
-        await saveDailyScore(newName, true, dailyStateObj);
-      }
+      // Si ya completó alguno de los modos diarios de hoy, sincronizar también el nuevo nombre en sus Rankings Diarios
+      await syncNicknameToCompletedDailies(newName);
 
       btn.disabled = false;
       btn.textContent = 'Guardar';
@@ -2080,6 +2411,7 @@
        ========================================================================= */
     function getColumnGreenLetters() {
       const greens = Array(WORD_LEN).fill('');
+      if (currentGame === 'mysterious') return greens;
       for (let r = 0; r < state.guesses.length; r++) {
         for (let c = 0; c < WORD_LEN; c++) {
           if (state.marks[r] && state.marks[r][c] === 3) {
@@ -2129,7 +2461,7 @@
     }
 
     function handleSubmittedTileClick(rowIdx, colIdx) {
-      if (state.status !== 'playing') return;
+      if (state.status !== 'playing' || currentGame === 'mysterious') return;
       if (!state.marks[rowIdx]) state.marks[rowIdx] = [0, 0, 0, 0, 0];
       const prev = state.marks[rowIdx][colIdx];
       const next = (prev + 1) % 4; // 0 Gris -> 1 Rojo -> 2 Amarillo -> 3 Verde -> 0 Gris
@@ -2236,8 +2568,9 @@
         return;
       }
 
-      // Evaluar con Wordle 500
+      // Evaluar según el modo de juego activo
       const clues = evaluateWordle500(word, targetWord);
+      const realRowMarks = evaluateLetterMarks(word, targetWord);
       const submittedRowIdx = state.guesses.length;
 
       if (currentMode === 'daily' && !state.dailyStarted) {
@@ -2245,8 +2578,17 @@
         if (!state.startTime) state.startTime = Date.now();
       }
       state.guesses.push({ word, clues });
-      // Si el intento tiene 5 rojas, marcamos automáticamente toda la palabra en rojo (editable/borrable)
-      state.marks.push(clues.reds === 5 ? [1, 1, 1, 1, 1] : [0, 0, 0, 0, 0]);
+
+      if (currentGame === 'mysterious') {
+        if (!isValidMysteryColorMap(state.colorMap)) {
+          state.colorMap = createMysteryColorMap();
+        }
+        // Guardamos las marcas reales; mientras la partida no se revele, se pintan con los 3 colores misteriosos
+        state.marks.push(realRowMarks);
+      } else {
+        // Wordle Mike: si el intento tiene 5 rojas, marcamos automáticamente toda la palabra en rojo (editable/borrable)
+        state.marks.push(clues.reds === 5 ? [1, 1, 1, 1, 1] : [0, 0, 0, 0, 0]);
+      }
 
       SFX.submit();
 
@@ -2287,13 +2629,27 @@
       const banner = document.getElementById('secret-reveal-banner');
       const labelEl = document.getElementById('secret-reveal-label');
       const wordEl = document.getElementById('secret-reveal-word');
+      const mysteryKeyEl = document.getElementById('secret-reveal-mystery-key');
       if (!banner || !labelEl || !wordEl) return;
 
       if (state.status !== 'playing' && state.revealed) {
+        const isMyst = currentGame === 'mysterious';
         labelEl.textContent = currentMode === 'daily'
-          ? 'La palabra del día de hoy era:'
+          ? (isMyst ? 'Palabra Mysterious de hoy:' : 'La palabra del día de hoy era:')
           : 'La palabra secreta era:';
         wordEl.textContent = targetWord;
+
+        if (mysteryKeyEl) {
+          if (isMyst && isValidMysteryColorMap(state.colorMap)) {
+            mysteryKeyEl.innerHTML = buildMysteryKeyLegendHtml(state.colorMap);
+            mysteryKeyEl.classList.remove('hidden');
+            mysteryKeyEl.classList.add('flex');
+          } else {
+            mysteryKeyEl.innerHTML = '';
+            mysteryKeyEl.classList.add('hidden');
+            mysteryKeyEl.classList.remove('flex');
+          }
+        }
 
         banner.classList.remove('hidden', 'anim-banner-in');
         banner.classList.add('flex');
@@ -2304,14 +2660,18 @@
       } else {
         banner.classList.add('hidden');
         banner.classList.remove('flex', 'anim-banner-in');
+        if (mysteryKeyEl) {
+          mysteryKeyEl.classList.add('hidden');
+          mysteryKeyEl.classList.remove('flex');
+        }
       }
     }
 
-    // Oculta por completo el botón "Borrar deducciones" al terminar el Modo Diario (ganando o perdiendo) hasta el día siguiente
+    // Oculta por completo el botón "Borrar deducciones" en Wordle Mysterious y al terminar el Modo Diario en Wordle Mike
     function updateResetMarksVisibility() {
       const btn = document.getElementById('btn-reset-marks');
       if (!btn) return;
-      const shouldHide = currentMode === 'daily' && state.status !== 'playing';
+      const shouldHide = currentGame === 'mysterious' || (currentMode === 'daily' && state.status !== 'playing');
       btn.classList.toggle('hidden', shouldHide);
       btn.classList.toggle('flex', !shouldHide);
     }
@@ -2323,39 +2683,43 @@
         revealTimers = [];
       }
       if (finalizeMarks && activeRevealContext) {
-        const { targetState, targetSecret, mode } = activeRevealContext;
+        const { targetState, targetSecret, mode, game } = activeRevealContext;
         targetState.marks = targetState.guesses.map((g) => evaluateLetterMarks(g.word, targetSecret));
         targetState.revealed = true;
         if (mode === 'daily') {
-          safeStorageSet(STORAGE_KEYS.dailyState, targetState);
+          safeStorageSet(getDailyStorageKey(game), targetState);
         }
       }
       activeRevealContext = null;
     }
 
-    // Quita con fluidez las deducciones del jugador y voltea en cascada los colores reales
+    // Quita con fluidez los colores anteriores (deducciones o misteriosos) y voltea en cascada los colores reales
     function animateEndgameReveal(won) {
       cancelRevealAnimation(false);
 
       const sessionState = state;
       const sessionTarget = targetWord;
       const sessionMode = currentMode;
+      const sessionGame = currentGame;
       const realMarks = sessionState.guesses.map((g) => evaluateLetterMarks(g.word, sessionTarget));
 
-      activeRevealContext = { targetState: sessionState, targetSecret: sessionTarget, mode: sessionMode };
+      activeRevealContext = { targetState: sessionState, targetSecret: sessionTarget, mode: sessionMode, game: sessionGame };
 
       const schedule = (fn, ms) => {
         const id = setTimeout(fn, ms);
         revealTimers.push(id);
       };
 
-      // Fase 1: tras completarse el giro del último intento, difuminamos tus colores a gris neutro
+      // Fase 1: tras completarse el giro del último intento, difuminamos los colores a gris neutro
       const clearStart = 520;
       schedule(() => {
         if (state !== sessionState) return;
         const tiles = document.querySelectorAll('#board .tile.submitted');
         tiles.forEach((tile) => {
-          tile.classList.remove('anim-flip', 'mark-1', 'mark-2', 'mark-3');
+          tile.classList.remove(
+            'anim-flip', 'mark-1', 'mark-2', 'mark-3',
+            'mystery-blue', 'mystery-purple', 'mystery-pink'
+          );
           tile.style.animationDelay = '';
           tile.classList.add('clearing-mark', 'mark-0');
         });
@@ -2381,7 +2745,10 @@
 
             schedule(() => {
               if (state !== sessionState) return;
-              tile.classList.remove('mark-0', 'mark-1', 'mark-2', 'mark-3');
+              tile.classList.remove(
+                'mark-0', 'mark-1', 'mark-2', 'mark-3',
+                'mystery-blue', 'mystery-purple', 'mystery-pink'
+              );
               tile.classList.add(`mark-${colorCode}`);
             }, 210);
           }, delay);
@@ -2396,7 +2763,7 @@
         revealTimers = [];
 
         if (sessionMode === 'daily') {
-          safeStorageSet(STORAGE_KEYS.dailyState, sessionState);
+          safeStorageSet(getDailyStorageKey(sessionGame), sessionState);
         }
 
         if (state !== sessionState) return;
@@ -2405,6 +2772,7 @@
         renderKeyboard();
         updateSecretBanner(true);
         updateResetMarksVisibility();
+        updateGameSwitcherBadges();
 
         if (won) {
           SFX.win();
@@ -2448,24 +2816,26 @@
     function finishGame(won) {
       // SOLO el modo diario registra estadísticas y ranking; el modo infinito es 100% local a tu bola
       if (currentMode === 'daily') {
-        stats.played++;
+        const gameStats = allStats[currentGame];
+        gameStats.played++;
         if (won) {
-          stats.wins++;
-          stats.streak++;
-          if (stats.streak > stats.maxStreak) stats.maxStreak = stats.streak;
+          gameStats.wins++;
+          gameStats.streak++;
+          if (gameStats.streak > gameStats.maxStreak) gameStats.maxStreak = gameStats.streak;
           const idx = Math.min(MAX_ROWS - 1, state.guesses.length - 1);
-          stats.dist[idx] = (stats.dist[idx] || 0) + 1;
+          gameStats.dist[idx] = (gameStats.dist[idx] || 0) + 1;
         } else {
-          stats.streak = 0;
+          gameStats.streak = 0;
         }
-        safeStorageSet(STORAGE_KEYS.stats, stats);
+        safeStorageSet(getStatsStorageKey(currentGame), gameStats);
 
         // Registrar SIEMPRE al jugador en el Ranking Diario automáticamente con su nombre actual
         const savedNick = safeStorageGet(STORAGE_KEYS.nickname, '') || 'Anónimo';
-        saveDailyScore(savedNick, true, state);
+        saveDailyScore(savedNick, true, state, currentGame);
       }
 
       updateResetMarksVisibility();
+      updateGameSwitcherBadges();
       animateEndgameReveal(won);
     }
 
@@ -2478,15 +2848,19 @@
 
       const activeRowIdx = state.guesses.length;
       const isFinished = state.status !== 'playing';
+      const isMyst = currentGame === 'mysterious';
+      const showMysteryColors = isMyst && !state.revealed;
 
       for (let r = 0; r < MAX_ROWS; r++) {
         const rowWrap = document.createElement('div');
         rowWrap.className = 'flex items-center justify-center gap-1.5 sm:gap-2';
         rowWrap.id = `row-${r}`;
 
-        // Contenedor de 5 casillas
+        // Contenedor de 5 casillas (más centrado y protagonista en Wordle Mysterious al no llevar contadores)
         const tilesGroup = document.createElement('div');
-        tilesGroup.className = 'grid grid-cols-5 gap-1.5 sm:gap-2 flex-1 max-w-[280px] sm:max-w-[300px]';
+        tilesGroup.className = isMyst
+          ? 'grid grid-cols-5 gap-1.5 sm:gap-2 w-full max-w-[300px] sm:max-w-[320px]'
+          : 'grid grid-cols-5 gap-1.5 sm:gap-2 flex-1 max-w-[280px] sm:max-w-[300px]';
 
         const isSubmitted = r < activeRowIdx;
         const isActive = r === activeRowIdx && !isFinished;
@@ -2501,15 +2875,25 @@
             const letter = state.guesses[r].word[c];
             const mark = (state.marks[r] && state.marks[r][c]) || 0;
             tile.textContent = letter;
-            tile.classList.add('submitted', `mark-${mark}`);
-            if (isFinished) {
-              tile.classList.add('locked');
+            tile.classList.add('submitted');
+
+            if (showMysteryColors && mark >= 1 && mark <= 3 && isValidMysteryColorMap(state.colorMap)) {
+              const mystColor = state.colorMap[mark];
+              tile.classList.add(`mystery-${mystColor}`, 'locked');
+            } else {
+              tile.classList.add(`mark-${mark}`);
+              if (isFinished || isMyst) {
+                tile.classList.add('locked');
+              }
             }
+
             if (r === flipRow) {
               tile.classList.add('anim-flip');
               tile.style.animationDelay = `${c * 75}ms`;
             }
-            if (!isFinished) {
+
+            // En Wordle Mike se puede hacer clic para colorear tus deducciones; en Mysterious está desactivado
+            if (!isFinished && !isMyst) {
               tile.addEventListener('click', () => handleSubmittedTileClick(r, c));
             }
           } else if (isActive) {
@@ -2518,7 +2902,7 @@
             tile.classList.add('active-row');
             if (cell.char === '-') {
               tile.classList.add('placeholder-dash');
-            } else if (cell.auto) {
+            } else if (cell.auto && !isMyst) {
               tile.classList.add('auto-green');
             } else if (cell.char) {
               tile.classList.add('filled');
@@ -2540,50 +2924,52 @@
 
         rowWrap.appendChild(tilesGroup);
 
-        // Panel compacto de pistas Wordle 500 a la derecha
-        const clueBox = document.createElement('div');
-        clueBox.className = 'w-[90px] sm:w-[100px] h-10 sm:h-11 rounded-xl flex items-center justify-center gap-1 px-1.5 border transition shrink-0';
+        // Panel de contadores + pincel SOLO en Wordle Mike
+        if (!isMyst) {
+          const clueBox = document.createElement('div');
+          clueBox.className = 'w-[90px] sm:w-[100px] h-10 sm:h-11 rounded-xl flex items-center justify-center gap-1 px-1.5 border transition shrink-0';
 
-        if (isSubmitted) {
-          const { greens, yellows, reds } = state.guesses[r].clues;
-          clueBox.classList.add('bg-slate-900/80', 'border-slate-700/60');
-          if (r === flipRow) clueBox.classList.add('anim-clue');
-          clueBox.innerHTML = `
-            <span title="${greens} verdes" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-display font-bold text-xs sm:text-sm flex items-center justify-center">${greens}</span>
-            <span title="${yellows} amarillas" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-300 font-display font-bold text-xs sm:text-sm flex items-center justify-center">${yellows}</span>
-            <span title="${reds} rojas" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 font-display font-bold text-xs sm:text-sm flex items-center justify-center">${reds}</span>
-          `;
-        } else {
-          clueBox.classList.add('bg-slate-900/25', 'border-slate-800/40');
-          clueBox.innerHTML = `
-            <span class="w-2 h-2 rounded-full bg-slate-800"></span>
-            <span class="w-2 h-2 rounded-full bg-slate-800"></span>
-            <span class="w-2 h-2 rounded-full bg-slate-800"></span>
-          `;
-        }
+          if (isSubmitted) {
+            const { greens, yellows, reds } = state.guesses[r].clues;
+            clueBox.classList.add('bg-slate-900/80', 'border-slate-700/60');
+            if (r === flipRow) clueBox.classList.add('anim-clue');
+            clueBox.innerHTML = `
+              <span title="${greens} verdes" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-display font-bold text-xs sm:text-sm flex items-center justify-center">${greens}</span>
+              <span title="${yellows} amarillas" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-300 font-display font-bold text-xs sm:text-sm flex items-center justify-center">${yellows}</span>
+              <span title="${reds} rojas" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 font-display font-bold text-xs sm:text-sm flex items-center justify-center">${reds}</span>
+            `;
+          } else {
+            clueBox.classList.add('bg-slate-900/25', 'border-slate-800/40');
+            clueBox.innerHTML = `
+              <span class="w-2 h-2 rounded-full bg-slate-800"></span>
+              <span class="w-2 h-2 rounded-full bg-slate-800"></span>
+              <span class="w-2 h-2 rounded-full bg-slate-800"></span>
+            `;
+          }
 
-        rowWrap.appendChild(clueBox);
+          rowWrap.appendChild(clueBox);
 
-        // Botón pincelito a la derecha para borrar la deducción SOLO de este intento
-        if (isSubmitted && !isFinished) {
-          const brushBtn = document.createElement('button');
-          brushBtn.type = 'button';
-          brushBtn.title = 'Borrar deducción de este intento';
-          brushBtn.setAttribute('aria-label', `Borrar deducción de la fila ${r + 1}`);
-          brushBtn.className = 'w-8 sm:w-9 h-10 sm:h-11 rounded-xl bg-slate-900/60 hover:bg-slate-800/90 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 flex items-center justify-center transition active:scale-90 shrink-0';
-          brushBtn.innerHTML = `
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 00-2.82 0L8 7l9 9 1.59-1.59a2 2 0 000-2.82L17 10l4.37-4.37a2.12 2.12 0 10-3-3z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
-            </svg>
-          `;
-          brushBtn.addEventListener('click', () => clearRowMarks(r));
-          rowWrap.appendChild(brushBtn);
-        } else {
-          // Espaciador invisible para mantener alineadas todas las filas
-          const spacer = document.createElement('div');
-          spacer.className = 'w-8 sm:w-9 h-10 sm:h-11 shrink-0';
-          rowWrap.appendChild(spacer);
+          // Botón pincelito a la derecha para borrar la deducción SOLO de este intento
+          if (isSubmitted && !isFinished) {
+            const brushBtn = document.createElement('button');
+            brushBtn.type = 'button';
+            brushBtn.title = 'Borrar deducción de este intento';
+            brushBtn.setAttribute('aria-label', `Borrar deducción de la fila ${r + 1}`);
+            brushBtn.className = 'w-8 sm:w-9 h-10 sm:h-11 rounded-xl bg-slate-900/60 hover:bg-slate-800/90 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 flex items-center justify-center transition active:scale-90 shrink-0';
+            brushBtn.innerHTML = `
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 00-2.82 0L8 7l9 9 1.59-1.59a2 2 0 000-2.82L17 10l4.37-4.37a2.12 2.12 0 10-3-3z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
+              </svg>
+            `;
+            brushBtn.addEventListener('click', () => clearRowMarks(r));
+            rowWrap.appendChild(brushBtn);
+          } else {
+            // Espaciador invisible para mantener alineadas todas las filas
+            const spacer = document.createElement('div');
+            spacer.className = 'w-8 sm:w-9 h-10 sm:h-11 shrink-0';
+            rowWrap.appendChild(spacer);
+          }
         }
 
         boardEl.appendChild(rowWrap);
@@ -2629,10 +3015,29 @@
       return used;
     }
 
+    function getMysteryLetterColors() {
+      const map = {};
+      if (!isValidMysteryColorMap(state.colorMap)) return map;
+      for (let r = 0; r < state.guesses.length; r++) {
+        for (let c = 0; c < WORD_LEN; c++) {
+          const ch = state.guesses[r].word[c];
+          const realMark = (state.marks[r] && state.marks[r][c]) || 0;
+          if (realMark >= 1 && realMark <= 3) {
+            const mystColor = state.colorMap[realMark];
+            if (!map[ch]) map[ch] = new Set();
+            map[ch].add(mystColor);
+          }
+        }
+      }
+      return map;
+    }
+
     function renderKeyboard() {
       const kbEl = document.getElementById('keyboard');
       kbEl.innerHTML = '';
-      const letterMarks = getManualLetterMarks();
+      const isMystActive = currentGame === 'mysterious' && !state.revealed;
+      const letterMarks = isMystActive ? {} : getManualLetterMarks();
+      const mysteryLetterSets = isMystActive ? getMysteryLetterColors() : {};
       const usedLetters = getUsedLetters();
 
       KEYBOARD_ROWS.forEach((row) => {
@@ -2644,7 +3049,9 @@
           btn.type = 'button';
 
           if (key === 'ENTER') {
-            btn.className = 'key-btn flex-[1.5] h-11 sm:h-12 text-[11px] sm:text-xs bg-emerald-600/80 hover:bg-emerald-500/90 border-emerald-400/50 text-white font-bold flex items-center justify-center whitespace-nowrap';
+            btn.className = currentGame === 'mysterious'
+              ? 'key-btn flex-[1.5] h-11 sm:h-12 text-[11px] sm:text-xs bg-fuchsia-600/80 hover:bg-fuchsia-500/90 border-fuchsia-400/50 text-white font-bold flex items-center justify-center whitespace-nowrap'
+              : 'key-btn flex-[1.5] h-11 sm:h-12 text-[11px] sm:text-xs bg-emerald-600/80 hover:bg-emerald-500/90 border-emerald-400/50 text-white font-bold flex items-center justify-center whitespace-nowrap';
             btn.textContent = 'ENVIAR';
             btn.addEventListener('click', handleSubmit);
           } else if (key === 'BACK') {
@@ -2654,17 +3061,35 @@
             btn.addEventListener('click', handleBackspace);
           } else {
             btn.className = 'key-btn relative flex-1 h-11 sm:h-12 text-sm sm:text-base flex items-center justify-center';
-            if (letterMarks[key]) {
-              btn.classList.add(`key-mark-${letterMarks[key]}`);
-            }
             btn.textContent = key;
 
-            // Puntito verde indicador si la letra ya se ha usado en algún intento
-            if (usedLetters.has(key)) {
-              const dot = document.createElement('span');
-              dot.title = 'Letra ya utilizada';
-              dot.className = 'absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)] pointer-events-none';
-              btn.appendChild(dot);
+            if (isMystActive) {
+              const colorSet = mysteryLetterSets[key];
+              if (colorSet && colorSet.size === 1) {
+                const onlyColor = Array.from(colorSet)[0];
+                btn.classList.add(`key-mystery-${onlyColor}`);
+              } else if (colorSet && colorSet.size > 1) {
+                // Orden alfabético fijo (blue, pink, purple) para NO filtrar nunca qué color real tiene más prioridad
+                const dotsWrap = document.createElement('span');
+                dotsWrap.className = 'absolute top-1 right-1 flex items-center gap-0.5 pointer-events-none';
+                Array.from(colorSet).sort().forEach((colKey) => {
+                  const dot = document.createElement('span');
+                  dot.className = `w-1.5 h-1.5 rounded-full ${MYSTERY_COLOR_META[colKey].dotBg}`;
+                  dotsWrap.appendChild(dot);
+                });
+                btn.appendChild(dotsWrap);
+              }
+            } else {
+              if (letterMarks[key]) {
+                btn.classList.add(`key-mark-${letterMarks[key]}`);
+              }
+              // Puntito verde indicador si la letra ya se ha usado en algún intento
+              if (usedLetters.has(key)) {
+                const dot = document.createElement('span');
+                dot.title = 'Letra ya utilizada';
+                dot.className = 'absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)] pointer-events-none';
+                btn.appendChild(dot);
+              }
             }
 
             btn.addEventListener('click', () => handleLetterInput(key));
@@ -2678,11 +3103,98 @@
     }
 
     /* =========================================================================
-       11. MODOS DE JUEGO, PERSISTENCIA DIARIA Y CUENTA ATRÁS
+       11. MODOS DE JUEGO (WORDLE MIKE / MYSTERIOUS · DIARIO / PRÁCTICA)
        ========================================================================= */
     function persistDailyState() {
       if (currentMode !== 'daily') return;
-      safeStorageSet(STORAGE_KEYS.dailyState, state);
+      safeStorageSet(getDailyStorageKey(currentGame), state);
+    }
+
+    function updateGameSwitcherBadges() {
+      for (const gType of ['mike', 'mysterious']) {
+        const pill = document.getElementById(gType === 'mike' ? 'status-pill-mike' : 'status-pill-mysterious');
+        if (!pill) continue;
+        const saved = (currentMode === 'daily' && currentGame === gType)
+          ? state
+          : safeStorageGet(getDailyStorageKey(gType), null);
+        if (saved && saved.dateKey === todayKey && saved.status === 'won') {
+          pill.textContent = '✓';
+          pill.className = 'text-[10px] leading-none font-bold text-emerald-400';
+        } else if (saved && saved.dateKey === todayKey && saved.status === 'lost') {
+          pill.textContent = '✕';
+          pill.className = 'text-[10px] leading-none font-bold text-rose-400';
+        } else {
+          pill.textContent = '';
+          pill.className = 'hidden';
+        }
+      }
+    }
+
+    function updateGameThemeUI() {
+      const isMyst = currentGame === 'mysterious';
+      document.body.classList.toggle('mode-mysterious', isMyst);
+
+      const titleEl = document.getElementById('brand-title');
+      if (titleEl) {
+        titleEl.textContent = isMyst ? 'Wordle Mysterious' : 'Wordle Mike';
+        titleEl.className = isMyst
+          ? 'col-span-2 sm:col-span-1 font-display font-bold text-[11.5px] min-[360px]:text-[12.5px] min-[390px]:text-[14px] sm:text-xl leading-none tracking-tight text-white whitespace-nowrap'
+          : 'col-span-2 sm:col-span-1 font-display font-bold text-[14px] min-[360px]:text-[15.5px] min-[390px]:text-base sm:text-xl leading-none tracking-tight text-white whitespace-nowrap';
+      }
+
+      const indicator = document.getElementById('game-tab-indicator');
+      const btnMike = document.getElementById('btn-game-mike');
+      const btnMyst = document.getElementById('btn-game-mysterious');
+      if (indicator) {
+        indicator.style.transform = isMyst ? 'translateX(100%)' : 'translateX(0%)';
+        indicator.className = isMyst
+          ? 'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-[10px] bg-fuchsia-500/20 border border-fuchsia-400/45 shadow-sm shadow-fuchsia-500/20 transition-all duration-300 ease-out pointer-events-none'
+          : 'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-[10px] bg-emerald-500/20 border border-emerald-500/40 shadow-sm shadow-emerald-500/15 transition-all duration-300 ease-out pointer-events-none';
+      }
+      if (btnMike) {
+        btnMike.className = !isMyst
+          ? 'relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-emerald-300 transition-colors duration-200 flex items-center justify-center gap-1.5'
+          : 'relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-slate-400 hover:text-white transition-colors duration-200 flex items-center justify-center gap-1.5';
+      }
+      if (btnMyst) {
+        btnMyst.className = isMyst
+          ? 'relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-fuchsia-300 transition-colors duration-200 flex items-center justify-center gap-1.5'
+          : 'relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-slate-400 hover:text-white transition-colors duration-200 flex items-center justify-center gap-1.5';
+      }
+
+      const brandLogo = document.getElementById('brand-logo');
+      if (brandLogo) {
+        brandLogo.classList.toggle('border-emerald-400/50', !isMyst);
+        brandLogo.classList.toggle('shadow-emerald-500/25', !isMyst);
+        brandLogo.classList.toggle('border-fuchsia-400/60', isMyst);
+        brandLogo.classList.toggle('shadow-fuchsia-500/30', isMyst);
+      }
+
+      updateGameSwitcherBadges();
+    }
+
+    function switchGameType(newGame, showReadyPrompt = true) {
+      if (newGame !== 'mike' && newGame !== 'mysterious') return;
+      if (newGame === currentGame) return;
+
+      cancelRevealAnimation(true);
+      returnToDailyReady = false;
+      closeModal('modal-daily-ready');
+
+      // Guardar sesión actual antes de cambiar de juego
+      if (currentMode === 'daily') {
+        persistDailyState();
+      } else {
+        practiceSessions[currentGame] = { targetWord, state };
+      }
+
+      currentGame = newGame;
+      if (currentMode === 'daily') {
+        loadDailyGame(showReadyPrompt);
+      } else {
+        startPracticeGame(false);
+      }
+      animateBoardSwitch();
     }
 
     function loadDailyGame(showReadyPrompt = true) {
@@ -2690,16 +3202,20 @@
 
       // Si venimos del modo infinito, conservamos su estado exacto sin resetearlo
       if (currentMode === 'practice') {
-        practiceSession = { targetWord, state };
+        practiceSessions[currentGame] = { targetWord, state };
       }
 
       currentMode = 'daily';
       todayKey = getTodayKey();
-      targetWord = getDailyWord(todayKey);
+      targetWord = getDailyWord(todayKey, currentGame);
 
-      const saved = safeStorageGet(STORAGE_KEYS.dailyState, null);
+      const saved = safeStorageGet(getDailyStorageKey(currentGame), null);
       if (saved && saved.dateKey === todayKey) {
         state = saved;
+        state.gameType = currentGame;
+        if (currentGame === 'mysterious') {
+          state.colorMap = normalizeMysteryColorMap(state.colorMap) || createMysteryColorMap();
+        }
         // Compatibilidad: si ya hizo algún intento o terminó hoy, se considera ya iniciada
         if (state.status !== 'playing' || (state.guesses && state.guesses.length > 0)) {
           state.dailyStarted = true;
@@ -2717,8 +3233,10 @@
       } else {
         state = {
           dateKey: todayKey,
+          gameType: currentGame,
           guesses: [],
           marks: [],
+          colorMap: currentGame === 'mysterious' ? createMysteryColorMap() : null,
           activeRow: Array.from({ length: WORD_LEN }, () => ({ char: '', auto: false })),
           cursor: 0,
           status: 'playing',
@@ -2733,7 +3251,9 @@
       }
 
       document.getElementById('mode-badge').textContent = 'Diario';
-      document.getElementById('mode-badge').className = 'justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      document.getElementById('mode-badge').className = currentGame === 'mysterious'
+        ? 'justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/35'
+        : 'justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
       document.getElementById('mode-toggle-icon').textContent = '♾️';
       document.getElementById('mode-toggle-label').textContent = 'Práctica';
       document.getElementById('daily-info').classList.remove('hidden');
@@ -2742,6 +3262,7 @@
       document.getElementById('practice-info').classList.remove('flex');
       document.getElementById('daily-date-label').textContent = formatDisplayDate(todayKey);
 
+      updateGameThemeUI();
       renderBoard();
       renderKeyboard();
       updateSecretBanner(false);
@@ -2762,20 +3283,23 @@
         persistDailyState();
       }
 
-      const isNewWord = forceNew || !practiceSession;
+      const existingSession = practiceSessions[currentGame];
+      const isNewWord = forceNew || !existingSession;
 
       if (isNewWord) {
-        const prevWord = practiceSession ? practiceSession.targetWord : '';
+        const prevWord = existingSession ? existingSession.targetWord : '';
         let nextWord = getRandomPracticeWord();
         if (SOLUTIONS.length > 1 && nextWord === prevWord) {
           nextWord = getRandomPracticeWord();
         }
-        practiceSession = {
+        practiceSessions[currentGame] = {
           targetWord: nextWord,
           state: {
             dateKey: 'practice',
+            gameType: currentGame,
             guesses: [],
             marks: [],
+            colorMap: currentGame === 'mysterious' ? createMysteryColorMap() : null,
             activeRow: Array.from({ length: WORD_LEN }, () => ({ char: '', auto: false })),
             cursor: 0,
             status: 'playing',
@@ -2789,8 +3313,8 @@
       }
 
       currentMode = 'practice';
-      targetWord = practiceSession.targetWord;
-      state = practiceSession.state;
+      targetWord = practiceSessions[currentGame].targetWord;
+      state = practiceSessions[currentGame].state;
 
       document.getElementById('mode-badge').textContent = 'Práctica';
       document.getElementById('mode-badge').className = 'justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-indigo-500/25 text-indigo-300 border border-indigo-400/35';
@@ -2801,12 +3325,18 @@
       document.getElementById('practice-info').classList.remove('hidden');
       document.getElementById('practice-info').classList.add('flex');
 
+      updateGameThemeUI();
       renderBoard();
       renderKeyboard();
       updateSecretBanner(false);
       updateResetMarksVisibility();
       if (isNewWord) {
-        showToast('Nueva palabra de práctica lista', 'info');
+        showToast(
+          currentGame === 'mysterious'
+            ? 'Nueva palabra de Mysterious lista (colores barajados)'
+            : 'Nueva palabra de práctica lista',
+          'info'
+        );
       }
     }
 
@@ -2935,23 +3465,118 @@
       boardEl.classList.add('anim-board-switch');
     }
 
-    function renderMyStats() {
-      document.getElementById('stat-played').textContent = stats.played;
-      const pct = stats.played > 0 ? Math.round((stats.wins / stats.played) * 100) : 0;
-      document.getElementById('stat-winpct').textContent = `${pct}%`;
-      document.getElementById('stat-streak').textContent = stats.streak;
-      document.getElementById('stat-maxstreak').textContent = stats.maxStreak;
+    function switchHelpTab(gameType, animate = true) {
+      const isMyst = gameType === 'mysterious';
+      const panelMike = document.getElementById('help-panel-mike');
+      const panelMyst = document.getElementById('help-panel-mysterious');
+      const btnMike = document.getElementById('tab-help-mike');
+      const btnMyst = document.getElementById('tab-help-mysterious');
+      const indicator = document.getElementById('help-tab-indicator');
+      const titleEl = document.getElementById('help-modal-title');
+      const closeBtn = document.getElementById('btn-help-close');
 
-      const maxVal = Math.max(1, ...stats.dist);
+      if (titleEl) {
+        titleEl.textContent = isMyst ? 'Cómo jugar a Mysterious' : 'Cómo jugar a Wordle Mike';
+      }
+      if (indicator) {
+        indicator.style.transform = isMyst ? 'translateX(100%)' : 'translateX(0%)';
+        indicator.className = isMyst
+          ? 'absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-fuchsia-500/20 border border-fuchsia-400/40 shadow-sm shadow-fuchsia-500/15 transition-all duration-300 ease-out pointer-events-none'
+          : 'absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-emerald-500/20 border border-emerald-500/35 shadow-sm shadow-emerald-500/15 transition-all duration-300 ease-out pointer-events-none';
+      }
+      if (btnMike) {
+        btnMike.className = !isMyst
+          ? 'relative z-10 py-1.5 text-xs font-bold rounded-lg text-emerald-300 transition-colors duration-200'
+          : 'relative z-10 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition-colors duration-200';
+      }
+      if (btnMyst) {
+        btnMyst.className = isMyst
+          ? 'relative z-10 py-1.5 text-xs font-bold rounded-lg text-fuchsia-300 transition-colors duration-200'
+          : 'relative z-10 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition-colors duration-200';
+      }
+      if (closeBtn) {
+        closeBtn.className = isMyst
+          ? 'modal-close mt-5 w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-400 hover:to-fuchsia-400 text-white font-bold transition'
+          : 'modal-close mt-5 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition';
+      }
+
+      const activePanel = isMyst ? panelMyst : panelMike;
+      const inactivePanel = isMyst ? panelMike : panelMyst;
+      if (inactivePanel) {
+        inactivePanel.classList.add('hidden');
+        inactivePanel.classList.remove('anim-tab-in');
+      }
+      if (activePanel) {
+        activePanel.classList.remove('hidden', 'anim-tab-in');
+        if (animate) {
+          void activePanel.offsetWidth;
+          activePanel.classList.add('anim-tab-in');
+        }
+      }
+    }
+
+    function switchStatsGame(gameType, animate = true) {
+      activeStatsGame = gameType === 'mysterious' ? 'mysterious' : 'mike';
+      const isMyst = activeStatsGame === 'mysterious';
+      const indicator = document.getElementById('stats-game-indicator');
+      const btnMike = document.getElementById('stats-game-mike');
+      const btnMyst = document.getElementById('stats-game-mysterious');
+
+      if (indicator) {
+        indicator.style.transform = isMyst ? 'translateX(100%)' : 'translateX(0%)';
+        indicator.className = isMyst
+          ? 'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-lg bg-fuchsia-500/20 border border-fuchsia-400/40 transition-all duration-300 ease-out pointer-events-none'
+          : 'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-lg bg-emerald-500/18 border border-emerald-500/35 transition-all duration-300 ease-out pointer-events-none';
+      }
+      if (btnMike) {
+        btnMike.className = !isMyst
+          ? 'relative z-10 py-1 text-[11px] font-bold rounded-lg text-emerald-300 transition-colors duration-200 flex items-center justify-center gap-1'
+          : 'relative z-10 py-1 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition-colors duration-200 flex items-center justify-center gap-1';
+      }
+      if (btnMyst) {
+        btnMyst.className = isMyst
+          ? 'relative z-10 py-1 text-[11px] font-bold rounded-lg text-fuchsia-300 transition-colors duration-200 flex items-center justify-center gap-1'
+          : 'relative z-10 py-1 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition-colors duration-200 flex items-center justify-center gap-1';
+      }
+
+      renderMyStats(activeStatsGame);
+      renderActiveRanking();
+
+      if (animate) {
+        const visiblePanel = document.getElementById('panel-ranking').classList.contains('hidden')
+          ? document.getElementById('panel-my-stats')
+          : document.getElementById('panel-ranking');
+        if (visiblePanel) {
+          visiblePanel.classList.remove('anim-tab-in');
+          void visiblePanel.offsetWidth;
+          visiblePanel.classList.add('anim-tab-in');
+        }
+      }
+    }
+
+    function renderMyStats(gameType = activeStatsGame) {
+      const s = allStats[gameType] || createDefaultStats();
+      const isMyst = gameType === 'mysterious';
+      document.getElementById('stat-played').textContent = s.played;
+      const pct = s.played > 0 ? Math.round((s.wins / s.played) * 100) : 0;
+      document.getElementById('stat-winpct').textContent = `${pct}%`;
+      document.getElementById('stat-streak').textContent = s.streak;
+      document.getElementById('stat-maxstreak').textContent = s.maxStreak;
+
+      const barGradient = isMyst
+        ? 'from-violet-600 via-fuchsia-500 to-pink-400 text-white'
+        : 'from-emerald-600 to-emerald-400 text-slate-950';
+
+      const maxVal = Math.max(1, ...s.dist);
       const distEl = document.getElementById('stat-distribution');
-      distEl.innerHTML = stats.dist
+      distEl.innerHTML = s.dist
         .map((val, idx) => {
           const widthPct = Math.max(8, Math.round((val / maxVal) * 100));
           return `
             <div class="flex items-center gap-2 text-xs">
               <span class="w-4 font-mono font-bold text-slate-400">${idx + 1}</span>
               <div class="flex-1 bg-slate-900/80 rounded-lg h-6 overflow-hidden border border-slate-800">
-                <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-lg flex items-center justify-end pr-2 font-bold text-slate-950 text-[11px] transition-all duration-500" style="width: ${val > 0 ? widthPct : 8}%; opacity: ${val > 0 ? 1 : 0.35};">
+                <div class="h-full bg-gradient-to-r ${barGradient} rounded-lg flex items-center justify-end pr-2 font-bold text-[11px] transition-all duration-500" style="width: ${val > 0 ? widthPct : 8}%; opacity: ${val > 0 ? 1 : 0.35};">
                   ${val}
                 </div>
               </div>
@@ -2963,7 +3588,8 @@
 
     function openEndgameModal() {
       const won = state.status === 'won';
-      document.getElementById('endgame-emoji').textContent = won ? '🏆' : '🧩';
+      const isMyst = currentGame === 'mysterious';
+      document.getElementById('endgame-emoji').textContent = won ? '🏆' : (isMyst ? '🔮' : '🧩');
       document.getElementById('endgame-title').textContent = won ? '¡Enhorabuena!' : '¡Casi lo consigues!';
       document.getElementById('endgame-subtitle').textContent = won
         ? `Resuelto en ${state.guesses.length} de 8 intentos (${formatTime(state.elapsedSec)})`
@@ -2971,12 +3597,48 @@
           ? 'Se acabaron los 8 intentos. ¡Mañana más!'
           : 'Se acabaron los 8 intentos. ¡Prueba con otra palabra!';
       document.getElementById('endgame-word-label').textContent = currentMode === 'daily'
-        ? 'La palabra del día de hoy era:'
+        ? (isMyst ? 'La palabra Mysterious de hoy era:' : 'La palabra del día de hoy era:')
         : 'La palabra secreta era:';
       document.getElementById('endgame-word').textContent = targetWord;
 
+      // Mostrar el código secreto de colores misteriosos si estamos en Wordle Mysterious
+      const keyBox = document.getElementById('endgame-mystery-key');
+      const keyItems = document.getElementById('endgame-mystery-key-items');
+      if (keyBox && keyItems) {
+        if (isMyst && isValidMysteryColorMap(state.colorMap)) {
+          keyItems.innerHTML = buildMysteryKeyLegendHtml(state.colorMap);
+          keyBox.classList.remove('hidden');
+          keyBox.classList.add('flex');
+        } else {
+          keyItems.innerHTML = '';
+          keyBox.classList.add('hidden');
+          keyBox.classList.remove('flex');
+        }
+      }
+
       const actionBtn = document.getElementById('btn-endgame-action');
       actionBtn.textContent = currentMode === 'daily' ? 'Ver Ranking Diario' : 'Jugar otra palabra';
+
+      // En Modo Diario, ofrecer acceso directo al otro reto diario si todavía no lo ha jugado hoy
+      const otherBtn = document.getElementById('btn-endgame-other-daily');
+      const otherIcon = document.getElementById('endgame-other-daily-icon');
+      const otherLabel = document.getElementById('endgame-other-daily-label');
+      if (otherBtn && otherIcon && otherLabel) {
+        const otherGame = isMyst ? 'mike' : 'mysterious';
+        const otherSaved = safeStorageGet(getDailyStorageKey(otherGame), null);
+        const otherFinishedToday = Boolean(otherSaved && otherSaved.dateKey === todayKey && otherSaved.status !== 'playing');
+        if (currentMode === 'daily' && !otherFinishedToday) {
+          otherIcon.textContent = otherGame === 'mysterious' ? '🔮' : '🧩';
+          otherLabel.textContent = otherGame === 'mysterious'
+            ? 'Jugar Wordle Mysterious hoy'
+            : 'Jugar Wordle Mike hoy';
+          otherBtn.classList.remove('hidden');
+          otherBtn.classList.add('flex');
+        } else {
+          otherBtn.classList.add('hidden');
+          otherBtn.classList.remove('flex');
+        }
+      }
 
       openModal('modal-endgame');
     }
@@ -3091,6 +3753,18 @@
       document.getElementById('welcome-error').classList.add('hidden');
     });
 
+    // Selector principal de juego (Wordle Mike <-> Wordle Mysterious)
+    document.getElementById('btn-game-mike').addEventListener('click', () => {
+      if (currentGame === 'mike') return;
+      SFX.tab(false);
+      switchGameType('mike', true);
+    });
+    document.getElementById('btn-game-mysterious').addEventListener('click', () => {
+      if (currentGame === 'mysterious') return;
+      SFX.tab(true);
+      switchGameType('mysterious', true);
+    });
+
     // Eventos del modal "¿Listo para jugar la partida diaria?"
     document.getElementById('btn-daily-ready-start').addEventListener('click', handleStartDailyGame);
     document.getElementById('btn-daily-ready-practice').addEventListener('click', () => {
@@ -3102,8 +3776,17 @@
       SFX.guide();
       returnToDailyReady = true;
       closeModal('modal-daily-ready');
+      switchHelpTab(currentGame, false);
       setTimeout(() => {
         openModal('modal-help');
+      }, 170);
+    });
+    document.getElementById('btn-daily-ready-switch-game').addEventListener('click', () => {
+      const targetGame = currentGame === 'mike' ? 'mysterious' : 'mike';
+      SFX.tab(targetGame === 'mysterious');
+      closeModal('modal-daily-ready');
+      setTimeout(() => {
+        switchGameType(targetGame, true);
       }, 170);
     });
 
@@ -3143,12 +3826,23 @@
 
     document.getElementById('btn-help').addEventListener('click', () => {
       SFX.guide();
+      switchHelpTab(currentGame, false);
       openModal('modal-help');
+    });
+
+    // Pestañas del modal de tutorial
+    document.getElementById('tab-help-mike').addEventListener('click', () => {
+      SFX.tab(false);
+      switchHelpTab('mike', true);
+    });
+    document.getElementById('tab-help-mysterious').addEventListener('click', () => {
+      SFX.tab(true);
+      switchHelpTab('mysterious', true);
     });
 
     document.getElementById('btn-stats').addEventListener('click', () => {
       SFX.ranking();
-      renderMyStats();
+      switchStatsGame(currentGame, false);
       openModal('modal-stats');
     });
 
@@ -3162,12 +3856,24 @@
       switchStatsTab('ranking', true);
     });
 
+    // Selector de juego dentro del modal de Estadísticas y Ranking
+    document.getElementById('stats-game-mike').addEventListener('click', () => {
+      if (activeStatsGame === 'mike') return;
+      SFX.tab(false);
+      switchStatsGame('mike', true);
+    });
+    document.getElementById('stats-game-mysterious').addEventListener('click', () => {
+      if (activeStatsGame === 'mysterious') return;
+      SFX.tab(true);
+      switchStatsGame('mysterious', true);
+    });
+
     // Tecla "-" fija encima de la P para dejar huecos en móvil y PC
     document.getElementById('btn-key-dash').addEventListener('click', () => handleLetterInput('-'));
 
-    // Botón global para borrar deducciones
+    // Botón global para borrar deducciones (solo Wordle Mike)
     document.getElementById('btn-reset-marks').addEventListener('click', () => {
-      if (state.status !== 'playing' || state.guesses.length === 0) return;
+      if (currentGame === 'mysterious' || state.status !== 'playing' || state.guesses.length === 0) return;
       state.marks = state.guesses.map(() => [0, 0, 0, 0, 0]);
       state.activeRow = state.activeRow.map((c) => (c.auto ? { char: '', auto: false } : c));
       advanceCursorToNextEmpty();
@@ -3182,7 +3888,7 @@
     document.getElementById('btn-endgame-action').addEventListener('click', () => {
       closeModal('modal-endgame');
       if (currentMode === 'daily') {
-        renderMyStats();
+        switchStatsGame(currentGame, false);
         switchStatsTab('ranking', false);
         setTimeout(() => {
           openModal('modal-stats');
@@ -3191,6 +3897,16 @@
         startPracticeGame(true);
         animateBoardSwitch();
       }
+    });
+
+    // Botón secundario del modal de fin de partida para pasar al otro reto diario del día
+    document.getElementById('btn-endgame-other-daily').addEventListener('click', () => {
+      const targetGame = currentGame === 'mike' ? 'mysterious' : 'mike';
+      SFX.tab(targetGame === 'mysterious');
+      closeModal('modal-endgame');
+      setTimeout(() => {
+        switchGameType(targetGame, true);
+      }, 170);
     });
 
     // Cerrar modales
