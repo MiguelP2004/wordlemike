@@ -795,12 +795,9 @@
   <main class="flex-1 w-full max-w-xl mx-auto px-2 sm:px-3 flex flex-col items-center justify-between pb-1.5">
 
     <!-- Banner superior tras finalizar la partida y revelar los colores reales -->
-    <div id="secret-reveal-banner" class="hidden w-full max-w-[465px] mb-1 px-3.5 py-2 rounded-xl glass-panel border border-emerald-500/35 bg-emerald-950/25 flex-col items-center justify-center gap-1.5 text-center shadow-lg shadow-emerald-500/10">
-      <div class="flex items-center justify-center gap-2 flex-wrap">
-        <span id="secret-reveal-label" class="text-xs sm:text-sm text-slate-300 font-medium"></span>
-        <strong id="secret-reveal-word" class="font-display font-bold text-sm sm:text-base tracking-[0.18em] text-emerald-400"></strong>
-      </div>
-      <div id="secret-reveal-mystery-key" class="hidden flex-wrap items-center justify-center gap-2 text-[11px] font-semibold"></div>
+    <div id="secret-reveal-banner" class="hidden w-full max-w-[465px] mb-1 px-3.5 py-2 rounded-xl glass-panel border border-emerald-500/35 bg-emerald-950/25 items-center justify-center gap-2 text-center shadow-lg shadow-emerald-500/10">
+      <span id="secret-reveal-label" class="text-xs sm:text-sm text-slate-300 font-medium"></span>
+      <strong id="secret-reveal-word" class="font-display font-bold text-sm sm:text-base tracking-[0.18em] text-emerald-400"></strong>
     </div>
 
     <!-- Tablero de 8 filas x 5 columnas + Panel de pistas Wordle 500 + Pincel -->
@@ -1049,10 +1046,6 @@
       <div class="my-4 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
         <div id="endgame-word-label" class="text-[11px] uppercase tracking-wider text-slate-400">La palabra secreta era:</div>
         <div id="endgame-word" class="font-display font-bold text-3xl tracking-[0.22em] text-emerald-400 mt-1"></div>
-        <div id="endgame-mystery-key" class="hidden mt-3 pt-2.5 border-t border-slate-800/90 flex-col items-center gap-1.5">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">Tu código misterioso era:</div>
-          <div id="endgame-mystery-key-items" class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold"></div>
-        </div>
       </div>
 
       <div class="flex flex-col gap-2">
@@ -1450,11 +1443,6 @@
 
     // Colores misteriosos (Azul oscuro, Morado y Rosa) asignados al azar por usuario y partida
     const MYSTERY_PALETTE = ['blue', 'purple', 'pink'];
-    const MYSTERY_COLOR_META = {
-      blue:   { label: 'Azul',   swatchBg: 'bg-[#1e40af] border-[#60a5fa]', dotBg: 'bg-[#60a5fa]' },
-      purple: { label: 'Morado', swatchBg: 'bg-[#7c3aed] border-[#a78bfa]', dotBg: 'bg-[#a78bfa]' },
-      pink:   { label: 'Rosa',   swatchBg: 'bg-[#db2777] border-[#f472b6]', dotBg: 'bg-[#f472b6]' }
-    };
 
     function createMysteryColorMap() {
       const pool = [...MYSTERY_PALETTE];
@@ -1480,29 +1468,6 @@
       if (!map || typeof map !== 'object') return false;
       const vals = [map[1], map[2], map[3]];
       return vals.every((v) => MYSTERY_PALETTE.includes(v)) && new Set(vals).size === 3;
-    }
-
-    function buildMysteryKeyLegendHtml(colorMap) {
-      if (!isValidMysteryColorMap(colorMap)) return '';
-      const entries = [
-        { realCode: 3, realLabel: 'Verde',    realText: 'text-emerald-300' },
-        { realCode: 2, realLabel: 'Amarillo', realText: 'text-amber-300' },
-        { realCode: 1, realLabel: 'Rojo',     realText: 'text-rose-300' }
-      ];
-      return entries
-        .map(({ realCode, realLabel, realText }) => {
-          const mystKey = colorMap[realCode];
-          const meta = MYSTERY_COLOR_META[mystKey];
-          return `
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-700/70">
-              <span class="w-2.5 h-2.5 rounded-full border ${meta.swatchBg}"></span>
-              <span class="text-slate-200">${meta.label}</span>
-              <span class="text-slate-500">=</span>
-              <span class="${realText}">${realLabel}</span>
-            </span>
-          `;
-        })
-        .join('');
     }
 
     function getRandomPracticeWord() {
@@ -2658,7 +2623,6 @@
       const banner = document.getElementById('secret-reveal-banner');
       const labelEl = document.getElementById('secret-reveal-label');
       const wordEl = document.getElementById('secret-reveal-word');
-      const mysteryKeyEl = document.getElementById('secret-reveal-mystery-key');
       if (!banner || !labelEl || !wordEl) return;
 
       if (state.status !== 'playing' && state.revealed) {
@@ -2667,18 +2631,6 @@
           ? (isMyst ? 'Palabra Mysterious de hoy:' : 'La palabra del día de hoy era:')
           : 'La palabra secreta era:';
         wordEl.textContent = targetWord;
-
-        if (mysteryKeyEl) {
-          if (isMyst && isValidMysteryColorMap(state.colorMap)) {
-            mysteryKeyEl.innerHTML = buildMysteryKeyLegendHtml(state.colorMap);
-            mysteryKeyEl.classList.remove('hidden');
-            mysteryKeyEl.classList.add('flex');
-          } else {
-            mysteryKeyEl.innerHTML = '';
-            mysteryKeyEl.classList.add('hidden');
-            mysteryKeyEl.classList.remove('flex');
-          }
-        }
 
         banner.classList.remove('hidden', 'anim-banner-in');
         banner.classList.add('flex');
@@ -2689,10 +2641,6 @@
       } else {
         banner.classList.add('hidden');
         banner.classList.remove('flex', 'anim-banner-in');
-        if (mysteryKeyEl) {
-          mysteryKeyEl.classList.add('hidden');
-          mysteryKeyEl.classList.remove('flex');
-        }
       }
     }
 
@@ -3635,21 +3583,6 @@
         ? (isMyst ? 'La palabra Mysterious de hoy era:' : 'La palabra del día de hoy era:')
         : 'La palabra secreta era:';
       document.getElementById('endgame-word').textContent = targetWord;
-
-      // Mostrar el código secreto de colores misteriosos si estamos en Wordle Mysterious
-      const keyBox = document.getElementById('endgame-mystery-key');
-      const keyItems = document.getElementById('endgame-mystery-key-items');
-      if (keyBox && keyItems) {
-        if (isMyst && isValidMysteryColorMap(state.colorMap)) {
-          keyItems.innerHTML = buildMysteryKeyLegendHtml(state.colorMap);
-          keyBox.classList.remove('hidden');
-          keyBox.classList.add('flex');
-        } else {
-          keyItems.innerHTML = '';
-          keyBox.classList.add('hidden');
-          keyBox.classList.remove('flex');
-        }
-      }
 
       const actionBtn = document.getElementById('btn-endgame-action');
       actionBtn.textContent = currentMode === 'daily' ? 'Ver Ranking Diario' : 'Jugar otra palabra';
