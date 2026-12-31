@@ -212,6 +212,26 @@
       box-shadow: 0 4px 14px rgba(219, 39, 119, 0.32);
     }
 
+    /* Wordle Mysterious: casillas con las mismas proporciones que Wordle Mike, exactamente un 5% más grandes */
+    .mysterious-tiles-group {
+      width: min(294px, calc((100% - 134px) * 1.05));
+      gap: 6.3px;
+    }
+    .tile.mysterious-tile {
+      height: 42px;
+      font-size: 1.18125rem;
+    }
+    @media (min-width: 640px) {
+      .mysterious-tiles-group {
+        width: min(315px, calc((100% - 152px) * 1.05));
+        gap: 8.4px;
+      }
+      .tile.mysterious-tile {
+        height: 46.2px;
+        font-size: 1.3125rem;
+      }
+    }
+
     /* Transición fluida al limpiar colores del jugador tras terminar la partida */
     .tile.clearing-mark {
       transition: background-color 0.42s ease, border-color 0.42s ease, box-shadow 0.42s ease, color 0.42s ease, transform 0.32s ease;
@@ -584,7 +604,7 @@
         <span id="daily-ready-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span>Tiempo: <strong id="daily-ready-timer-label" class="font-mono text-emerald-300">0:00</strong></span>
         <span class="text-slate-600">•</span>
-        <span class="text-slate-400">8 intentos</span>
+        <span id="daily-ready-attempts-label" class="text-slate-400">8 intentos</span>
       </div>
 
       <div class="mt-5 space-y-2.5">
@@ -885,7 +905,7 @@
 
       <!-- Tutorial: Wordle Mysterious -->
       <div id="help-panel-mysterious" class="hidden space-y-4 mt-4 text-sm text-slate-300 leading-relaxed">
-        <p>Adivina la palabra secreta de <strong class="text-white">5 letras</strong> en un máximo de <strong class="text-white">8 intentos</strong>… ¡pero con los colores camuflados!</p>
+        <p>Adivina la palabra secreta de <strong class="text-white">5 letras</strong> en un máximo de <strong class="text-white">7 intentos</strong>… ¡pero con los colores camuflados!</p>
 
         <div class="p-3.5 rounded-xl bg-slate-900/70 border border-fuchsia-500/25 space-y-2.5">
           <h3 class="font-semibold text-white flex items-center gap-1.5">🔮 El giro misterioso</h3>
@@ -979,7 +999,7 @@
         </div>
 
         <div>
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 text-center">Distribución de intentos (1 a 8)</h3>
+          <h3 id="stat-distribution-title" class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 text-center">Distribución de intentos (1 a 8)</h3>
           <div id="stat-distribution" class="space-y-1.5">
             <!-- Barras generadas por JS -->
           </div>
@@ -1491,8 +1511,13 @@
     /* =========================================================================
        4. ALGORITMO WORDLE 500 Y EVALUACIÓN REAL POR POSICIÓN
        ========================================================================= */
-    const MAX_ROWS = 8;
+    const MAX_ROWS_MIKE = 8;
+    const MAX_ROWS_MYSTERIOUS = 7;
     const WORD_LEN = 5;
+
+    function getMaxRows(gameType = currentGame) {
+      return gameType === 'mysterious' ? MAX_ROWS_MYSTERIOUS : MAX_ROWS_MIKE;
+    }
 
     function evaluateWordle500(guess, target) {
       let greens = 0;
@@ -1596,13 +1621,13 @@
       return id;
     }
 
-    function createDefaultStats() {
+    function createDefaultStats(gameType = 'mike') {
       return {
         played: 0,
         wins: 0,
         streak: 0,
         maxStreak: 0,
-        dist: [0, 0, 0, 0, 0, 0, 0, 0]
+        dist: Array(getMaxRows(gameType)).fill(0)
       };
     }
 
@@ -1635,8 +1660,8 @@
     let activeRevealContext = null;
 
     const allStats = {
-      mike: safeStorageGet(STORAGE_KEYS.stats, createDefaultStats()),
-      mysterious: safeStorageGet(STORAGE_KEYS.statsMysterious, createDefaultStats())
+      mike: safeStorageGet(STORAGE_KEYS.stats, createDefaultStats('mike')),
+      mysterious: safeStorageGet(STORAGE_KEYS.statsMysterious, createDefaultStats('mysterious'))
     };
 
 
@@ -2081,6 +2106,7 @@
       }
 
       const myUid = firebaseUser ? firebaseUser.uid : null;
+      const maxRows = getMaxRows(gameType);
 
       listEl.innerHTML = topWinners
         .map((item, idx) => {
@@ -2126,7 +2152,7 @@
             <div class="grid grid-cols-[38px_minmax(0,1fr)_64px_56px] sm:grid-cols-[48px_minmax(0,1fr)_76px_70px] items-center px-2 sm:px-3 py-2.5 ${podiumClass}">
               <span class="text-center font-bold ${idx < 3 ? 'text-base' : 'text-slate-400'}">${medal}</span>
               <span class="pl-3 sm:pl-5 pr-2 text-[15px] sm:text-base ${nameClass} truncate">${safeName}</span>
-              <span class="text-center font-mono font-bold ${attemptsColor}">${item.attempts}/8</span>
+              <span class="text-center font-mono font-bold ${attemptsColor}">${item.attempts}/${maxRows}</span>
               <span class="text-center font-mono ${timeColor}">${timeStr}</span>
             </div>
           `;
@@ -2203,6 +2229,7 @@
       const subtitleEl = document.getElementById('daily-ready-subtitle');
       const dotEl = document.getElementById('daily-ready-dot');
       const timerLabelEl = document.getElementById('daily-ready-timer-label');
+      const attemptsLabelEl = document.getElementById('daily-ready-attempts-label');
       const startBtnEl = document.getElementById('btn-daily-ready-start');
       const switchBtnEl = document.getElementById('btn-daily-ready-switch-game');
       const switchLabelEl = document.getElementById('daily-ready-switch-label');
@@ -2211,6 +2238,7 @@
       if (dateEl) dateEl.textContent = formatDisplayDate(todayKey);
       if (badgeIconEl) badgeIconEl.textContent = isMyst ? '🔮' : '📅';
       if (badgeLabelEl) badgeLabelEl.textContent = isMyst ? 'Wordle Mysterious' : 'Wordle Mike';
+      if (attemptsLabelEl) attemptsLabelEl.textContent = `${getMaxRows(currentGame)} intentos`;
 
       if (titleEl) {
         titleEl.textContent = isMyst
@@ -2603,7 +2631,7 @@
         renderKeyboard();
         finishGame(true);
         return;
-      } else if (state.guesses.length >= MAX_ROWS) {
+      } else if (state.guesses.length >= getMaxRows(currentGame)) {
         state.status = 'lost';
         state.revealed = false;
         state.elapsedSec = Math.max(1, Math.round((Date.now() - (state.startTime || Date.now())) / 1000));
@@ -2822,7 +2850,9 @@
           gameStats.wins++;
           gameStats.streak++;
           if (gameStats.streak > gameStats.maxStreak) gameStats.maxStreak = gameStats.streak;
-          const idx = Math.min(MAX_ROWS - 1, state.guesses.length - 1);
+          const maxRows = getMaxRows(currentGame);
+          gameStats.dist = Array.from({ length: maxRows }, (_, i) => (gameStats.dist && gameStats.dist[i]) || 0);
+          const idx = Math.min(maxRows - 1, state.guesses.length - 1);
           gameStats.dist[idx] = (gameStats.dist[idx] || 0) + 1;
         } else {
           gameStats.streak = 0;
@@ -2849,17 +2879,18 @@
       const activeRowIdx = state.guesses.length;
       const isFinished = state.status !== 'playing';
       const isMyst = currentGame === 'mysterious';
+      const maxRows = getMaxRows(currentGame);
       const showMysteryColors = isMyst && !state.revealed;
 
-      for (let r = 0; r < MAX_ROWS; r++) {
+      for (let r = 0; r < maxRows; r++) {
         const rowWrap = document.createElement('div');
         rowWrap.className = 'flex items-center justify-center gap-1.5 sm:gap-2';
         rowWrap.id = `row-${r}`;
 
-        // Contenedor de 5 casillas (más centrado y protagonista en Wordle Mysterious al no llevar contadores)
+        // Contenedor de 5 casillas (en Mysterious: misma proporción que Wordle Mike pero exactamente un 5% más grande)
         const tilesGroup = document.createElement('div');
         tilesGroup.className = isMyst
-          ? 'grid grid-cols-5 gap-1.5 sm:gap-2 w-full max-w-[300px] sm:max-w-[320px]'
+          ? 'mysterious-tiles-group grid grid-cols-5'
           : 'grid grid-cols-5 gap-1.5 sm:gap-2 flex-1 max-w-[280px] sm:max-w-[300px]';
 
         const isSubmitted = r < activeRowIdx;
@@ -2867,7 +2898,9 @@
 
         for (let c = 0; c < WORD_LEN; c++) {
           const tile = document.createElement('div');
-          tile.className = 'tile h-10 sm:h-11 text-lg sm:text-xl';
+          tile.className = isMyst
+            ? 'tile mysterious-tile'
+            : 'tile h-10 sm:h-11 text-lg sm:text-xl';
           tile.dataset.row = r;
           tile.dataset.col = c;
 
@@ -3224,6 +3257,10 @@
           state.dailyStarted = false;
           state.startTime = null;
         }
+        // Compatibilidad si una partida guardada en curso ya alcanzó el límite de intentos del modo
+        if (state.status === 'playing' && state.guesses && state.guesses.length >= getMaxRows(currentGame)) {
+          state.status = 'lost';
+        }
         // Si la partida diaria ya había terminado, asegurar que muestra los colores reales
         if (state.status !== 'playing') {
           state.marks = state.guesses.map((g) => evaluateLetterMarks(g.word, targetWord));
@@ -3555,7 +3592,8 @@
     }
 
     function renderMyStats(gameType = activeStatsGame) {
-      const s = allStats[gameType] || createDefaultStats();
+      const maxRows = getMaxRows(gameType);
+      const s = allStats[gameType] || createDefaultStats(gameType);
       const isMyst = gameType === 'mysterious';
       document.getElementById('stat-played').textContent = s.played;
       const pct = s.played > 0 ? Math.round((s.wins / s.played) * 100) : 0;
@@ -3563,13 +3601,19 @@
       document.getElementById('stat-streak').textContent = s.streak;
       document.getElementById('stat-maxstreak').textContent = s.maxStreak;
 
+      const distTitleEl = document.getElementById('stat-distribution-title');
+      if (distTitleEl) {
+        distTitleEl.textContent = `Distribución de intentos (1 a ${maxRows})`;
+      }
+
       const barGradient = isMyst
         ? 'from-violet-600 via-fuchsia-500 to-pink-400 text-white'
         : 'from-emerald-600 to-emerald-400 text-slate-950';
 
-      const maxVal = Math.max(1, ...s.dist);
+      const distArr = Array.from({ length: maxRows }, (_, i) => (s.dist && s.dist[i]) || 0);
+      const maxVal = Math.max(1, ...distArr);
       const distEl = document.getElementById('stat-distribution');
-      distEl.innerHTML = s.dist
+      distEl.innerHTML = distArr
         .map((val, idx) => {
           const widthPct = Math.max(8, Math.round((val / maxVal) * 100));
           return `
@@ -3589,13 +3633,14 @@
     function openEndgameModal() {
       const won = state.status === 'won';
       const isMyst = currentGame === 'mysterious';
+      const maxRows = getMaxRows(currentGame);
       document.getElementById('endgame-emoji').textContent = won ? '🏆' : (isMyst ? '🔮' : '🧩');
       document.getElementById('endgame-title').textContent = won ? '¡Enhorabuena!' : '¡Casi lo consigues!';
       document.getElementById('endgame-subtitle').textContent = won
-        ? `Resuelto en ${state.guesses.length} de 8 intentos (${formatTime(state.elapsedSec)})`
+        ? `Resuelto en ${state.guesses.length} de ${maxRows} intentos (${formatTime(state.elapsedSec)})`
         : currentMode === 'daily'
-          ? 'Se acabaron los 8 intentos. ¡Mañana más!'
-          : 'Se acabaron los 8 intentos. ¡Prueba con otra palabra!';
+          ? `Se acabaron los ${maxRows} intentos. ¡Mañana más!`
+          : `Se acabaron los ${maxRows} intentos. ¡Prueba con otra palabra!`;
       document.getElementById('endgame-word-label').textContent = currentMode === 'daily'
         ? (isMyst ? 'La palabra Mysterious de hoy era:' : 'La palabra del día de hoy era:')
         : 'La palabra secreta era:';
