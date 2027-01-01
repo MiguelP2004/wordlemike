@@ -333,6 +333,22 @@
       animation: boardSwitchFade 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Menú desplegable flotante del selector de modo en la cabecera (0px de altura extra) */
+    .game-dropdown {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.96);
+      transform-origin: top left;
+      transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+    }
+    .game-dropdown.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
     @keyframes nameFlash {
       0% { opacity: 0.15; transform: translateY(-3px); }
       100% { opacity: 1; transform: translateY(0); }
@@ -696,10 +712,10 @@
     </div>
   </div>
 
-  <!-- Cabecera -->
-  <header class="w-full max-w-xl mx-auto px-2.5 sm:px-3 pt-2 pb-1.5 flex items-center justify-between gap-1.5 sm:gap-2 overflow-visible">
-    <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-      <div id="brand-logo" class="logo-wrapper relative z-20 w-9 h-9 sm:w-11 sm:h-11 shrink-0 select-none rounded-full overflow-hidden border-2 border-emerald-400/50 bg-slate-900/90 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
+  <!-- Cabecera (selector de juego integrado en el título con menú flotante: 0px de altura extra) -->
+  <header class="w-full max-w-xl mx-auto px-2.5 sm:px-3 pt-2.5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2 overflow-visible relative z-30">
+    <div id="game-menu-wrap" class="relative flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+      <div id="brand-logo" title="Cambiar modo de juego" class="logo-wrapper cursor-pointer relative z-20 w-9 h-9 sm:w-11 sm:h-11 shrink-0 select-none rounded-full overflow-hidden border-2 border-emerald-400/50 bg-slate-900/90 shadow-lg shadow-emerald-500/25 flex items-center justify-center">
         <img id="logo-bola" src="indiBola.png" alt="Wordle Mike" class="logo-img w-full h-full object-cover object-center" onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');" />
         <img id="logo-happy" src="indiHappy.png" alt="Wordle Mike feliz" class="logo-img absolute inset-0 w-full h-full object-cover object-center opacity-0" onerror="this.style.display='none';" />
         <div id="logo-fallback" class="hidden w-full h-full rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-700 flex items-center justify-center font-display font-bold text-slate-950 text-base sm:text-lg">
@@ -707,11 +723,26 @@
         </div>
       </div>
 
-      <!-- En móvil: el título ocupa su propia fila completa sin cortarse jamás; badge y usuario van limpios debajo -->
+      <!-- En móvil: el título desplegable ocupa su propia fila completa sin cortarse; badge y usuario van limpios debajo -->
       <div class="min-w-0 grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_auto] items-center gap-x-1.5 gap-y-1">
-        <h1 id="brand-title" class="col-span-2 sm:col-span-1 font-display font-bold text-[14px] min-[360px]:text-[15.5px] min-[390px]:text-base sm:text-xl leading-none tracking-tight text-white whitespace-nowrap">
-          Wordle Mike
-        </h1>
+        <button
+          id="btn-game-menu"
+          type="button"
+          title="Cambiar entre Wordle Mike y Wordle Mysterious"
+          aria-haspopup="true"
+          aria-expanded="false"
+          class="col-span-2 sm:col-span-1 justify-self-start inline-flex items-center gap-1 rounded-lg px-1 -mx-1 py-0.5 -my-0.5 hover:bg-slate-800/75 transition active:scale-[0.98] text-left group"
+        >
+          <h1 id="brand-title" class="font-display font-bold text-[13.5px] min-[360px]:text-[15px] min-[390px]:text-base sm:text-xl leading-none tracking-tight text-white whitespace-nowrap">
+            Wordle Mike
+          </h1>
+          <span id="game-menu-chevron-pill" class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 flex items-center justify-center shrink-0 transition-colors group-hover:bg-emerald-500/25">
+            <svg id="game-menu-chevron" class="w-2.5 h-2.5 sm:w-3 sm:h-3 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+            </svg>
+          </span>
+        </button>
+
         <span id="mode-badge" class="justify-self-start shrink-0 text-[9px] sm:text-[10px] font-sans font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md leading-none bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
           Diario
         </span>
@@ -720,6 +751,41 @@
           <span class="text-slate-400 shrink-0">Usuario:</span>
           <span id="header-username" class="font-semibold text-emerald-300 truncate"></span>
         </div>
+      </div>
+
+      <!-- Menú desplegable flotante (Wordle Mike <-> Wordle Mysterious) -->
+      <div id="game-menu-dropdown" role="menu" class="game-dropdown absolute top-full left-0 mt-2 w-[245px] sm:w-[265px] rounded-2xl glass-panel border border-slate-700/75 bg-slate-950/92 shadow-2xl shadow-black/60 p-1.5 z-50">
+        <div class="px-2.5 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+          Elegir modo de juego
+        </div>
+
+        <button id="btn-game-mike" type="button" role="menuitem" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-left transition active:scale-[0.98]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-base shrink-0">🧩</span>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-xs sm:text-sm text-emerald-300 leading-tight truncate">Wordle Mike</div>
+              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">8 intentos · Contadores</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="status-pill-mike" class="hidden text-[11px] leading-none"></span>
+            <span id="active-dot-mike" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></span>
+          </div>
+        </button>
+
+        <button id="btn-game-mysterious" type="button" role="menuitem" class="mt-1 w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-transparent hover:bg-slate-800/80 text-left transition active:scale-[0.98]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-lg bg-fuchsia-500/15 border border-fuchsia-400/35 flex items-center justify-center text-base shrink-0">🔮</span>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-xs sm:text-sm text-slate-200 leading-tight truncate">Wordle Mysterious</div>
+              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">7 intentos · Colores ocultos</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="status-pill-mysterious" class="hidden text-[11px] leading-none"></span>
+            <span id="active-dot-mysterious" class="hidden w-2 h-2 rounded-full bg-fuchsia-400 shadow-[0_0_8px_rgba(232,121,249,0.9)]"></span>
+          </div>
+        </button>
       </div>
     </div>
 
@@ -755,25 +821,8 @@
     </div>
   </header>
 
-  <!-- Selector compacto de juego diario (Wordle Mike <-> Wordle Mysterious) -->
-  <div class="w-full max-w-xl mx-auto px-2.5 sm:px-3 pb-1.5">
-    <div id="game-switcher" class="relative grid grid-cols-2 p-0.5 rounded-xl bg-slate-900/75 border border-slate-800/90 backdrop-blur-md">
-      <div id="game-tab-indicator" class="absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-[10px] bg-emerald-500/20 border border-emerald-500/40 shadow-sm shadow-emerald-500/15 transition-all duration-300 ease-out pointer-events-none"></div>
-      <button id="btn-game-mike" type="button" class="relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-emerald-300 transition-colors duration-200 flex items-center justify-center gap-1.5">
-        <span>🧩</span>
-        <span>Wordle Mike</span>
-        <span id="status-pill-mike" class="hidden text-[10px] leading-none"></span>
-      </button>
-      <button id="btn-game-mysterious" type="button" class="relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-slate-400 hover:text-white transition-colors duration-200 flex items-center justify-center gap-1.5">
-        <span>🔮</span>
-        <span>Wordle Mysterious</span>
-        <span id="status-pill-mysterious" class="hidden text-[10px] leading-none"></span>
-      </button>
-    </div>
-  </div>
-
   <!-- Barra de estado sutil (Temporizador diario / Nueva partida en práctica) -->
-  <div class="w-full max-w-xl mx-auto px-3 pb-1 flex items-center justify-between text-[11px] text-slate-400">
+  <div class="w-full max-w-xl mx-auto px-3 pb-1.5 flex items-center justify-between text-[11px] text-slate-400">
     <div id="daily-info" class="flex items-center gap-2">
       <span id="daily-date-label" class="font-medium text-slate-300"></span>
       <span class="text-slate-600">•</span>
@@ -792,7 +841,7 @@
   </div>
 
   <!-- Área Principal del Tablero -->
-  <main class="flex-1 w-full max-w-xl mx-auto px-2 sm:px-3 flex flex-col items-center justify-between pb-1.5">
+  <main class="flex-1 w-full max-w-xl mx-auto px-2 sm:px-3 flex flex-col items-center justify-between pb-2">
 
     <!-- Banner superior tras finalizar la partida y revelar los colores reales -->
     <div id="secret-reveal-banner" class="hidden w-full max-w-[465px] mb-1 px-3.5 py-2 rounded-xl glass-panel border border-emerald-500/35 bg-emerald-950/25 items-center justify-center gap-2 text-center shadow-lg shadow-emerald-500/10">
@@ -1294,7 +1343,7 @@
       CEPSA SHELL YOIGO SIMYO ARGON XENON RADON HELIO FLUOR CLORO
       BROMO CROMO OSMIO CERIO TORIO CURIO GALIO TALIO ITRIO ERBIO
       TULIO BARIO CESIO LITIO SODIO KILOS GOLES PENAL JEFES IDOLO
-      IDOLS BIOMA ALITA RIVAS PARON
+      IDOLS BIOMA ALITA RIVAS PARON PONTE
     `;
 
     // Diccionario de validación en memoria (soluciones + plurales + nombres propios/extras + GitHub/jsDelivr)
@@ -3100,6 +3149,29 @@
       }
     }
 
+    function setGameMenuOpen(isOpen) {
+      const dropdown = document.getElementById('game-menu-dropdown');
+      const trigger = document.getElementById('btn-game-menu');
+      const chevron = document.getElementById('game-menu-chevron');
+      if (!dropdown || !trigger) return;
+      dropdown.classList.toggle('open', isOpen);
+      trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (chevron) {
+        chevron.classList.toggle('rotate-180', isOpen);
+      }
+    }
+
+    function toggleGameMenu() {
+      const dropdown = document.getElementById('game-menu-dropdown');
+      if (!dropdown) return;
+      const willOpen = !dropdown.classList.contains('open');
+      if (willOpen) {
+        updateGameSwitcherBadges();
+        SFX.tab(currentGame === 'mysterious');
+      }
+      setGameMenuOpen(willOpen);
+    }
+
     function updateGameThemeUI() {
       const isMyst = currentGame === 'mysterious';
       document.body.classList.toggle('mode-mysterious', isMyst);
@@ -3108,29 +3180,46 @@
       if (titleEl) {
         titleEl.textContent = isMyst ? 'Wordle Mysterious' : 'Wordle Mike';
         titleEl.className = isMyst
-          ? 'col-span-2 sm:col-span-1 font-display font-bold text-[11.5px] min-[360px]:text-[12.5px] min-[390px]:text-[14px] sm:text-xl leading-none tracking-tight text-white whitespace-nowrap'
-          : 'col-span-2 sm:col-span-1 font-display font-bold text-[14px] min-[360px]:text-[15.5px] min-[390px]:text-base sm:text-xl leading-none tracking-tight text-white whitespace-nowrap';
+          ? 'font-display font-bold text-[10.5px] min-[360px]:text-[11.5px] min-[390px]:text-[13px] sm:text-xl leading-none tracking-tight text-white whitespace-nowrap'
+          : 'font-display font-bold text-[13.5px] min-[360px]:text-[15px] min-[390px]:text-base sm:text-xl leading-none tracking-tight text-white whitespace-nowrap';
       }
 
-      const indicator = document.getElementById('game-tab-indicator');
+      const chevronPill = document.getElementById('game-menu-chevron-pill');
+      if (chevronPill) {
+        chevronPill.className = isMyst
+          ? 'w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-md bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-300 flex items-center justify-center shrink-0 transition-colors group-hover:bg-fuchsia-500/30'
+          : 'w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 flex items-center justify-center shrink-0 transition-colors group-hover:bg-emerald-500/25';
+      }
+
       const btnMike = document.getElementById('btn-game-mike');
       const btnMyst = document.getElementById('btn-game-mysterious');
-      if (indicator) {
-        indicator.style.transform = isMyst ? 'translateX(100%)' : 'translateX(0%)';
-        indicator.className = isMyst
-          ? 'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-[10px] bg-fuchsia-500/20 border border-fuchsia-400/45 shadow-sm shadow-fuchsia-500/20 transition-all duration-300 ease-out pointer-events-none'
-          : 'absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-[10px] bg-emerald-500/20 border border-emerald-500/40 shadow-sm shadow-emerald-500/15 transition-all duration-300 ease-out pointer-events-none';
-      }
+      const dotMike = document.getElementById('active-dot-mike');
+      const dotMyst = document.getElementById('active-dot-mysterious');
+
       if (btnMike) {
         btnMike.className = !isMyst
-          ? 'relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-emerald-300 transition-colors duration-200 flex items-center justify-center gap-1.5'
-          : 'relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-slate-400 hover:text-white transition-colors duration-200 flex items-center justify-center gap-1.5';
+          ? 'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-left transition active:scale-[0.98]'
+          : 'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-transparent hover:bg-slate-800/80 text-left transition active:scale-[0.98]';
+        const mikeTitle = btnMike.querySelector('.font-display');
+        if (mikeTitle) {
+          mikeTitle.className = !isMyst
+            ? 'font-display font-bold text-xs sm:text-sm text-emerald-300 leading-tight truncate'
+            : 'font-display font-bold text-xs sm:text-sm text-slate-200 leading-tight truncate';
+        }
       }
       if (btnMyst) {
         btnMyst.className = isMyst
-          ? 'relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-fuchsia-300 transition-colors duration-200 flex items-center justify-center gap-1.5'
-          : 'relative z-10 py-1.5 text-[11px] sm:text-xs font-display font-bold rounded-[10px] text-slate-400 hover:text-white transition-colors duration-200 flex items-center justify-center gap-1.5';
+          ? 'mt-1 w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-fuchsia-400/45 bg-fuchsia-500/15 text-left transition active:scale-[0.98]'
+          : 'mt-1 w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-transparent hover:bg-slate-800/80 text-left transition active:scale-[0.98]';
+        const mystTitle = btnMyst.querySelector('.font-display');
+        if (mystTitle) {
+          mystTitle.className = isMyst
+            ? 'font-display font-bold text-xs sm:text-sm text-fuchsia-300 leading-tight truncate'
+            : 'font-display font-bold text-xs sm:text-sm text-slate-200 leading-tight truncate';
+        }
       }
+      if (dotMike) dotMike.classList.toggle('hidden', isMyst);
+      if (dotMyst) dotMyst.classList.toggle('hidden', !isMyst);
 
       const brandLogo = document.getElementById('brand-logo');
       if (brandLogo) {
@@ -3666,6 +3755,7 @@
     // Teclado físico
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !isWelcomeOpen()) {
+        setGameMenuOpen(false);
         ['modal-change-name', 'modal-help', 'modal-stats', 'modal-endgame'].forEach((id) => closeModal(id));
         return;
       }
@@ -3721,13 +3811,29 @@
       document.getElementById('welcome-error').classList.add('hidden');
     });
 
-    // Selector principal de juego (Wordle Mike <-> Wordle Mysterious)
+    // Selector desplegable de juego en la cabecera (Wordle Mike <-> Wordle Mysterious)
+    document.getElementById('btn-game-menu').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleGameMenu();
+    });
+    document.getElementById('brand-logo').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleGameMenu();
+    });
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('game-menu-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        setGameMenuOpen(false);
+      }
+    });
     document.getElementById('btn-game-mike').addEventListener('click', () => {
+      setGameMenuOpen(false);
       if (currentGame === 'mike') return;
       SFX.tab(false);
       switchGameType('mike', true);
     });
     document.getElementById('btn-game-mysterious').addEventListener('click', () => {
+      setGameMenuOpen(false);
       if (currentGame === 'mysterious') return;
       SFX.tab(true);
       switchGameType('mysterious', true);
